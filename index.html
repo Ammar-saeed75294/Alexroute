@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AlexRoute | مسارات إسكندرية</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root {
+  --ink: #22332e;
+  --muted: #5c6f68;
+  --sage: #7fa08f;
+  --deep: #2e5e4e;
+  --panel: #eef3f0;
+  --card: #f7faf8;
+  --line: #cfddd4;
+  --accent: #1a73e8;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; color: var(--ink); }
+#map { position: fixed; inset: 0; background: #dfe8e2; }
+#panel {
+  position: fixed; z-index: 1000; inset-inline: 0; bottom: 0;
+  max-height: 58dvh; overflow-y: auto;
+  background: var(--panel); border-top: 1px solid var(--line);
+  border-radius: 18px 18px 0 0; padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+  box-shadow: 0 -6px 24px rgba(34, 51, 46, .18);
+}
+@media (min-width: 820px) {
+  #panel {
+    inset-inline: auto; inset-inline-start: 16px; bottom: 16px; top: 16px;
+    width: 380px; max-height: none; border-radius: 18px; border: 1px solid var(--line);
+  }
+}
+h1 { font-size: 22px; margin: 0; color: var(--deep); }
+h1 span { font-size: 16px; color: var(--muted); font-weight: 600; }
+#status { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.hint { font-size: 14px; line-height: 1.6; margin: 12px 0 8px; }
+#empty { color: var(--muted); font-size: 14px; }
+#stops { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
+#stops li {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px;
+}
+.badge {
+  flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--deep); color: #fff; display: grid; place-items: center; font-weight: 700;
+}
+.stop-name { flex: 1; font-size: 14px; line-height: 1.45; }
+.stop-name small { display: block; color: var(--muted); }
+.stop-btn {
+  min-width: 40px; min-height: 40px; border: 1px solid var(--line); border-radius: 10px;
+  background: #fff; color: var(--ink); font-size: 16px; cursor: pointer;
+}
+.controls { display: grid; gap: 12px; margin-top: 12px; }
+.segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.segmented button, .actions button {
+  min-height: 48px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.segmented button.active { background: var(--deep); color: #fff; border-color: var(--deep); }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.55; }
+.check input { width: 22px; height: 22px; accent-color: var(--deep); flex: 0 0 auto; }
+.actions { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+.actions .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.actions .primary:disabled { opacity: .45; cursor: not-allowed; }
+#result { margin-top: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+#totals { margin: 0 0 8px; font-size: 19px; color: var(--deep); }
+#legs { margin: 0; padding-inline-start: 20px; font-size: 14px; line-height: 1.8; }
+#result h3 { margin: 12px 0 4px; font-size: 15px; }
+#streets { margin: 0; font-size: 14px; line-height: 1.8; color: var(--muted); }
+footer { margin-top: 14px; font-size: 12px; line-height: 1.6; color: var(--muted); }
+.stop-marker {
+  width: 30px; height: 30px; border-radius: 50%; background: var(--deep); color: #fff;
+  border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  display: grid; place-items: center; font-weight: 700; font-size: 14px;
+}
+
+/* Google-Maps-familiar chrome: floating search pill, white sheet, blue route */
+#searchbar {
+  position: fixed; z-index: 1100; top: calc(12px + env(safe-area-inset-top));
+  inset-inline: 12px; max-width: 520px; margin-inline: auto;
+  background: #fff; border-radius: 999px; box-shadow: 0 2px 10px rgba(0,0,0,.28);
+  display: flex; align-items: center; gap: 8px; padding: 0 16px; min-height: 52px;
+}
+@media (min-width: 820px) { #searchbar { inset-inline-start: 412px; inset-inline-end: 16px; margin: 0; } }
+.search-icon { font-size: 22px; color: #5f6368; }
+#search { flex: 1; border: 0; outline: 0; font-size: 16px; background: transparent; color: #202124; min-width: 0; }
+#search-results {
+  position: absolute; top: calc(100% + 6px); inset-inline: 0; margin: 0; padding: 6px;
+  list-style: none; background: #fff; border-radius: 16px; box-shadow: 0 4px 18px rgba(0,0,0,.25);
+  max-height: 45dvh; overflow-y: auto;
+}
+#search-results li button {
+  width: 100%; text-align: start; border: 0; background: transparent; cursor: pointer;
+  padding: 12px 10px; font-size: 15px; border-radius: 10px; color: #202124;
+}
+#search-results li button:hover, #search-results li button:focus { background: #e8f0fe; }
+#locate {
+  position: fixed; z-index: 1100; inset-inline-end: 14px; bottom: calc(58dvh + 14px);
+  width: 48px; height: 48px; border-radius: 50%; border: 0; background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,.3); font-size: 24px; color: #1a73e8; cursor: pointer;
+}
+@media (min-width: 820px) { #locate { bottom: 28px; } }
+#panel { background: #fff; }
+.badge { background: #d93025; }
+.stop-marker { background: #d93025; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); }
+.stop-marker span { transform: rotate(45deg); }
+.segmented button.active { background: #1a73e8; border-color: #1a73e8; }
+.leaflet-control-layers { border-radius: 12px !important; box-shadow: 0 2px 8px rgba(0,0,0,.3) !important; }
+
+#visit-order { margin: 0; padding-inline-start: 22px; font-size: 15px; line-height: 1.9; font-weight: 600; }
+.result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.result-actions button { min-height: 50px; border-radius: 999px; border: 1px solid var(--line);
+  background: #fff; color: #1a73e8; font-size: 15px; font-weight: 700; cursor: pointer; padding: 8px; }
+.result-actions button.primary { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+.note { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.badge.visit { background: #1a73e8; }
+
+#google-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+#google-links a {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  min-height: 52px; padding: 10px 14px; border-radius: 14px; text-decoration: none;
+  background: #e8f0fe; color: #174ea6; font-weight: 700; font-size: 15px;
+}
+#google-links a small { color: #5f6368; font-weight: 600; white-space: nowrap; }
+
+</style>
+</head>
+<body>
+<div id="map" aria-label="خريطة إسكندرية"></div>
+
+<div id="searchbar" role="search">
+  <span class="search-icon" aria-hidden="true">⌕</span>
+  <input id="search" type="search" autocomplete="off"
+         placeholder="ابحث عن شارع في إسكندرية…" aria-label="ابحث عن شارع">
+  <ul id="search-results" hidden></ul>
+</div>
+<button type="button" id="locate" aria-label="موقعي الحالي" title="موقعي الحالي">◎</button>
+
+<section id="panel" aria-label="لوحة حساب المسار">
+  <header>
+    <h1>AlexRoute <span>مسارات إسكندرية</span></h1>
+    <p id="status">جاري تحميل شبكة الطرق…</p>
+  </header>
+
+  <p class="hint">دوس على الخريطة عشان تضيف محطة. عايز ترجع لنقطة البداية؟ ضيف مكان الرجوع كآخر محطة.</p>
+
+  <ol id="stops" aria-label="المحطات"></ol>
+  <p id="empty">لسه مفيش محطات. ضيف محطتين على الأقل.</p>
+
+  <div class="controls">
+    <label class="check">
+      <input type="checkbox" id="reorder">
+      رتّب المحطات الوسطى بأفضل ترتيب (الأولى والأخيرة ثابتين)
+    </label>
+    <div class="actions">
+      <button type="button" id="calc" class="primary" disabled>احسب المسار</button>
+      <button type="button" id="clear">مسح الكل</button>
+    </div>
+  </div>
+
+  <div id="result" hidden>
+    <h2 id="totals"></h2>
+    <ol id="legs"></ol>
+    <h3>الشوارع الرئيسية</h3>
+    <p id="streets"></p>
+    <h3>ترتيب الزيارة</h3>
+    <ol id="visit-order"></ol>
+    <div class="result-actions">
+      <button type="button" id="report-btn">طباعة تقرير التوصيل</button>
+      <button type="button" id="google-btn" class="primary">روابط Google Maps تحت ↓</button>
+    </div>
+    <p id="google-note" class="note" hidden></p>
+    <h3 id="google-links-title" hidden>روابط Google Maps بالترتيب</h3>
+    <ol id="google-links"></ol>
+  </div>
+
+  <footer>
+    الحساب على شبكة طرق إسكندرية الخاصة بالمشروع (اتجاهات الشوارع والسرعات منها)،
+    والخريطة الأساسية للعرض فقط.
+  </footer>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="graph-1.js"></script>
+<script src="graph-2.js"></script>
+<script src="graph-3.js"></script>
+<script src="graph-4.js"></script>
+<script src="graph-5.js"></script>
+<script src="graph-6.js"></script>
+<script src="graph-7.js"></script>
+<script>
+/* AlexRoute routing core — shared by the browser page and Node tests.
+   Graph: Ammar's Alexandria roads, directed edges From_Node -> To_Node only
+   (two-way roads already duplicated as reverse directed edges in the source).
+   Costs match his ArcGIS Pro Network Dataset Alexandria_ND:
+     distance = COST_M metres  (Distance_M = !COST_M!)
+     time     = COST_MIN minutes (travel_time = !COST_MIN!)
+   Oneway restriction is inherent in the directed edges; junction/turn
+   costs are 0 and U-turns are allowed, so plain A* on the directed graph
+   is the exact model. No return-to-start option: a user who wants to
+   return adds the return place as the last stop. */
+(function (global) {
+  'use strict';
+
+  var M_PER_DEG_LAT = 111195;
+
+  function decodeGraph(buffer) {
+    var bytes = new Uint8Array(buffer);
+    var view = new DataView(buffer);
+    var magic = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
+    if (magic !== 'ALXR') throw new Error('bad graph magic: ' + magic);
+    var version = view.getUint32(4, true);
+    if (version !== 1) throw new Error('unsupported graph version ' + version);
+    var metaLen = view.getUint32(8, true);
+    var meta = JSON.parse(new TextDecoder('utf-8').decode(bytes.subarray(12, 12 + metaLen)));
+    var N = meta.nodeCount, E = meta.edgeCount, V = meta.vertexCount;
+    var off = 12 + metaLen;
+    function align() { while (off % 4) off++; }
+    function i32(n) { align(); var a = new Int32Array(buffer, off, n); off += 4 * n; return a; }
+    function u32(n) { align(); var a = new Uint32Array(buffer, off, n); off += 4 * n; return a; }
+    function u16(n) { align(); var a = new Uint16Array(buffer, off, n); off += 2 * n; return a; }
+
+    var nodeLonMicro = i32(N), nodeLatMicro = i32(N);
+    var csr = u32(N + 1);
+    var edgeTo = u32(E), edgeCostDm = u32(E), edgeCostMilliMin = u32(E);
+    var edgeNameIdx = u16(E), edgeGeomCnt = u16(E), edgePack = u16(E);
+    align();
+
+    var nodeLon = new Float64Array(N), nodeLat = new Float64Array(N);
+    for (var i = 0; i < N; i++) {
+      nodeLon[i] = meta.originLon + nodeLonMicro[i] / 1e6;
+      nodeLat[i] = meta.originLat + nodeLatMicro[i] / 1e6;
+    }
+    var edgeFrom = new Uint32Array(E);
+    for (var n = 0; n < N; n++) for (var e = csr[n]; e < csr[n + 1]; e++) edgeFrom[e] = n;
+
+    // Geometry: zigzag-varint stream, per edge first point absolute
+    // micro-degree offsets, then deltas.
+    var geomLon = new Float64Array(V), geomLat = new Float64Array(V);
+    var geomOff = new Uint32Array(E + 1);
+    var p = off, vi = 0;
+    function varint() {
+      var u = 0, shift = 0, b;
+      do { b = bytes[p++]; u += (b & 0x7f) * Math.pow(2, shift); shift += 7; } while (b & 0x80);
+      return (u % 2 === 0) ? u / 2 : -(u + 1) / 2;
+    }
+    for (var e2 = 0; e2 < E; e2++) {
+      geomOff[e2] = vi;
+      var mx = 0, my = 0;
+      for (var k = 0; k < edgeGeomCnt[e2]; k++) {
+        if (k === 0) { mx = varint(); my = varint(); }
+        else { mx += varint(); my += varint(); }
+        geomLon[vi] = meta.originLon + mx / 1e6;
+        geomLat[vi] = meta.originLat + my / 1e6;
+        vi++;
+      }
+    }
+    geomOff[E] = vi;
+    if (vi !== V) throw new Error('vertex count mismatch ' + vi + ' vs ' + V);
+
+    // Reverse-edge lookup (for departing/arriving on two-way roads).
+    var byPair = new Map();
+    for (var e3 = 0; e3 < E; e3++) {
+      var key = edgeFrom[e3] * N + edgeTo[e3];
+      var arr = byPair.get(key);
+      if (arr) arr.push(e3); else byPair.set(key, [e3]);
+    }
+    var reverseEdge = new Int32Array(E).fill(-1);
+    for (var e4 = 0; e4 < E; e4++) {
+      var cands = byPair.get(edgeTo[e4] * N + edgeFrom[e4]);
+      if (!cands) continue;
+      var best = -1, bestDiff = Infinity;
+      for (var c = 0; c < cands.length; c++) {
+        var diff = Math.abs(edgeCostDm[cands[c]] - edgeCostDm[e4]);
+        if (diff < bestDiff) { bestDiff = diff; best = cands[c]; }
+      }
+      reverseEdge[e4] = best;
+    }
+
+    var maxSpeedMPerMin = 0;
+    for (var e5 = 0; e5 < E; e5++) {
+      if (edgeCostMilliMin[e5] > 0) {
+        var s = (edgeCostDm[e5] / 10) / (edgeCostMilliMin[e5] / 1000);
+        if (s > maxSpeedMPerMin) maxSpeedMPerMin = s;
+      }
+    }
+
+    var graph = {
+      meta: meta, nodeCount: N, edgeCount: E,
+      nodeLon: nodeLon, nodeLat: nodeLat, csr: csr,
+      edgeFrom: edgeFrom, edgeTo: edgeTo,
+      edgeCostDm: edgeCostDm, edgeCostMilliMin: edgeCostMilliMin,
+      edgeNameIdx: edgeNameIdx, edgeGeomCnt: edgeGeomCnt, edgePack: edgePack,
+      geomLon: geomLon, geomLat: geomLat, geomOff: geomOff,
+      reverseEdge: reverseEdge, maxSpeedMPerMin: maxSpeedMPerMin,
+      snapIndex: null
+    };
+    graph.snapIndex = buildSnapIndex(graph);
+    return graph;
+  }
+
+  function edgeCostM(g, e) { return g.edgeCostDm[e] / 10; }
+  function edgeCostMin(g, e) { return g.edgeCostMilliMin[e] / 1000; }
+  function edgeName(g, e) {
+    var idx = g.edgeNameIdx[e];
+    return idx ? g.meta.names[idx - 1] : null;
+  }
+  function edgeOneway(g, e) { return (g.edgePack[e] >> 8) & 1; }
+
+  // --- Snap index: uniform grid over geometry segments -------------------
+  var CELL = 0.005; // degrees, ~480-560 m here
+  function buildSnapIndex(g) {
+    var cells = new Map();
+    function add(cx, cy, e) {
+      var key = cx * 100000 + cy;
+      var arr = cells.get(key);
+      if (arr) arr.push(e); else cells.set(key, [e]);
+    }
+    for (var e = 0; e < g.edgeCount; e++) {
+      var start = g.geomOff[e], end = g.geomOff[e + 1];
+      for (var i = start; i + 1 < end; i++) {
+        var x0 = g.geomLon[i], y0 = g.geomLat[i], x1 = g.geomLon[i + 1], y1 = g.geomLat[i + 1];
+        var steps = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) / (CELL / 2)));
+        var lastKey = -1;
+        for (var s = 0; s <= steps; s++) {
+          var cx = Math.floor((x0 + (x1 - x0) * s / steps) / CELL);
+          var cy = Math.floor((y0 + (y1 - y0) * s / steps) / CELL);
+          var key = cx * 100000 + cy;
+          if (key !== lastKey) { add(cx, cy, e); lastKey = key; }
+        }
+      }
+    }
+    return { cells: cells, stamp: new Int32Array(g.edgeCount), queryId: 0 };
+  }
+
+  function segLengthsM(g, e) {
+    var start = g.geomOff[e], end = g.geomOff[e + 1];
+    var lens = [], total = 0;
+    for (var i = start; i + 1 < end; i++) {
+      var latMid = (g.geomLat[i] + g.geomLat[i + 1]) / 2;
+      var dx = (g.geomLon[i + 1] - g.geomLon[i]) * M_PER_DEG_LAT * Math.cos(latMid * Math.PI / 180);
+      var dy = (g.geomLat[i + 1] - g.geomLat[i]) * M_PER_DEG_LAT;
+      var len = Math.hypot(dx, dy);
+      lens.push(len); total += len;
+    }
+    return { lens: lens, total: total };
+  }
+
+  function snap(g, lon, lat) {
+    var idx = g.snapIndex;
+    idx.queryId++;
+    var qid = idx.queryId;
+    var kx = M_PER_DEG_LAT * Math.cos(lat * Math.PI / 180);
+    var best = null;
+    var pcx = Math.floor(lon / CELL), pcy = Math.floor(lat / CELL);
+    for (var r = 0; r <= 60; r++) {
+      for (var cx = pcx - r; cx <= pcx + r; cx++) {
+        for (var cy = pcy - r; cy <= pcy + r; cy++) {
+          if (r > 0 && cx > pcx - r && cx < pcx + r && cy > pcy - r && cy < pcy + r) continue;
+          var arr = idx.cells.get(cx * 100000 + cy);
+          if (!arr) continue;
+          for (var a = 0; a < arr.length; a++) {
+            var e = arr[a];
+            if (idx.stamp[e] === qid) continue;
+            idx.stamp[e] = qid;
+            var start = g.geomOff[e], end = g.geomOff[e + 1];
+            var sl = segLengthsM(g, e);
+            var cum = 0;
+            for (var i = start; i + 1 < end; i++) {
+              var x0 = g.geomLon[i], y0 = g.geomLat[i];
+              var dx = (g.geomLon[i + 1] - x0) * kx, dy = (g.geomLat[i + 1] - y0) * M_PER_DEG_LAT;
+              var px = (lon - x0) * kx, py = (lat - y0) * M_PER_DEG_LAT;
+              var len2 = dx * dx + dy * dy;
+              var t = len2 > 0 ? Math.max(0, Math.min(1, (px * dx + py * dy) / len2)) : 0;
+              var ddx = px - t * dx, ddy = py - t * dy;
+              var dist = Math.hypot(ddx, ddy);
+              if (!best || dist < best.distM) {
+                var along = sl.total > 0 ? (cum + t * sl.lens[i - start]) / sl.total : 0;
+                best = {
+                  edge: e, t: along, distM: dist,
+                  lon: x0 + t * (g.geomLon[i + 1] - x0),
+                  lat: y0 + t * (g.geomLat[i + 1] - y0),
+                  reverseEdge: g.reverseEdge[e]
+                };
+              }
+              cum += sl.lens[i - start];
+            }
+          }
+        }
+      }
+      // Unsearched cells are at least ~r cells away; stop when they cannot win.
+      if (best && best.distM < r * 450) break;
+    }
+    return best;
+  }
+
+  function subPolyline(g, e, t0, t1) {
+    var start = g.geomOff[e], end = g.geomOff[e + 1];
+    var sl = segLengthsM(g, e);
+    var pts = [];
+    if (sl.total === 0) return [[g.geomLon[start], g.geomLat[start]]];
+    var d0 = t0 * sl.total, d1 = t1 * sl.total, cum = 0;
+    function pointAt(d) {
+      var c = 0;
+      for (var i = start; i + 1 < end; i++) {
+        var len = sl.lens[i - start];
+        if (d <= c + len || i === end - 2) {
+          var t = len > 0 ? Math.max(0, Math.min(1, (d - c) / len)) : 0;
+          return [g.geomLon[i] + t * (g.geomLon[i + 1] - g.geomLon[i]),
+                  g.geomLat[i] + t * (g.geomLat[i + 1] - g.geomLat[i])];
+        }
+        c += len;
+      }
+      return [g.geomLon[end - 1], g.geomLat[end - 1]];
+    }
+    pts.push(pointAt(d0));
+    for (var i = start; i + 1 < end; i++) {
+      cum += sl.lens[i - start];
+      if (cum > d0 && cum < d1) pts.push([g.geomLon[i + 1], g.geomLat[i + 1]]);
+    }
+    pts.push(pointAt(d1));
+    return pts;
+  }
+
+  // --- A* leg between two snapped stops -----------------------------------
+  function routeLeg(g, A, B, costType) {
+    var t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    var byTime = costType !== 'distance';
+    function w(e) { return byTime ? edgeCostMin(g, e) : edgeCostM(g, e); }
+
+    // Departures from A: forward along snapped edge, and along its reverse
+    // directed edge when one exists (two-way road).
+    var departures = [{ edge: A.edge, fromT: A.t, node: g.edgeTo[A.edge], frac: 1 - A.t }];
+    if (A.reverseEdge >= 0) {
+      departures.push({ edge: A.reverseEdge, fromT: 1 - A.t, node: g.edgeTo[A.reverseEdge], frac: A.t });
+    }
+    // Arrivals at B: from From_B along snapped edge, or from To_B along reverse.
+    var arrivals = [{ edge: B.edge, toT: B.t, node: g.edgeFrom[B.edge], frac: B.t }];
+    if (B.reverseEdge >= 0) {
+      arrivals.push({ edge: B.reverseEdge, toT: 1 - B.t, node: g.edgeFrom[B.reverseEdge], frac: 1 - B.t });
+    }
+
+    // Direct along-the-same-road candidates (still verified against A*).
+    var best = null;
+    function considerDirect(edge, fromT, toT) {
+      if (toT < fromT) return;
+      var cost = (toT - fromT) * w(edge);
+      if (!best || cost < best.cost) {
+        best = { cost: cost, path: [{ edge: edge, fromT: fromT, toT: toT }], arrivalNode: -1 };
+      }
+    }
+    if (B.edge === A.edge) considerDirect(A.edge, A.t, B.t);
+    if (A.reverseEdge >= 0 && B.edge === A.reverseEdge) considerDirect(A.reverseEdge, 1 - A.t, B.t);
+    if (B.reverseEdge >= 0 && B.reverseEdge === A.edge) considerDirect(A.edge, A.t, 1 - B.t);
+
+    var N = g.nodeCount;
+    var dist = new Float64Array(N).fill(Infinity);
+    var prevNode = new Int32Array(N).fill(-1);
+    var prevEdge = new Int32Array(N).fill(-1);
+    var seedOf = new Map();
+    var closed = new Uint8Array(N);
+    var heapNode = [], heapF = [];
+    function push(node, f) {
+      heapNode.push(node); heapF.push(f);
+      var i = heapNode.length - 1;
+      while (i > 0) {
+        var parent = (i - 1) >> 1;
+        if (heapF[parent] <= heapF[i]) break;
+        var tn = heapNode[parent]; heapNode[parent] = heapNode[i]; heapNode[i] = tn;
+        var tf = heapF[parent]; heapF[parent] = heapF[i]; heapF[i] = tf;
+        i = parent;
+      }
+    }
+    function pop() {
+      var top = heapNode[0], last = heapNode.length - 1;
+      heapNode[0] = heapNode[last]; heapF[0] = heapF[last];
+      heapNode.pop(); heapF.pop();
+      var i = 0;
+      for (;;) {
+        var l = 2 * i + 1, r = l + 1, m = i;
+        if (l < heapNode.length && heapF[l] < heapF[m]) m = l;
+        if (r < heapNode.length && heapF[r] < heapF[m]) m = r;
+        if (m === i) break;
+        var tn = heapNode[m]; heapNode[m] = heapNode[i]; heapNode[i] = tn;
+        var tf = heapF[m]; heapF[m] = heapF[i]; heapF[i] = tf;
+        i = m;
+      }
+      return top;
+    }
+    function heuristic(node) {
+      var dx = (g.nodeLon[node] - B.lon) * M_PER_DEG_LAT * Math.cos(B.lat * Math.PI / 180);
+      var dy = (g.nodeLat[node] - B.lat) * M_PER_DEG_LAT;
+      var straight = Math.hypot(dx, dy) * 0.99;
+      return byTime ? straight / g.maxSpeedMPerMin : straight;
+    }
+
+    departures.forEach(function (d) {
+      var c = d.frac * w(d.edge);
+      if (c < dist[d.node]) {
+        dist[d.node] = c;
+        seedOf.set(d.node, d);
+        prevNode[d.node] = -2;
+        push(d.node, c + heuristic(d.node));
+      }
+    });
+
+    var settled = 0, relaxed = 0;
+    while (heapNode.length) {
+      if (best && heapF[0] >= best.cost) break;
+      var u = pop();
+      if (closed[u]) continue;
+      closed[u] = 1;
+      settled++;
+      for (var ai = 0; ai < arrivals.length; ai++) {
+        if (arrivals[ai].node === u) {
+          var total = dist[u] + arrivals[ai].frac * w(arrivals[ai].edge);
+          if (!best || total < best.cost) {
+            best = { cost: total, path: null, arrivalNode: u, arrival: arrivals[ai] };
+          }
+        }
+      }
+      for (var e = g.csr[u]; e < g.csr[u + 1]; e++) {
+        relaxed++;
+        var v = g.edgeTo[e];
+        var nd = dist[u] + w(e);
+        if (nd < dist[v] - 1e-12) {
+          dist[v] = nd;
+          prevNode[v] = u;
+          prevEdge[v] = e;
+          push(v, nd + heuristic(v));
+        }
+      }
+    }
+    if (!best) return null;
+
+    var path = best.path;
+    if (!path) {
+      var chain = [];
+      var cur = best.arrivalNode;
+      while (prevNode[cur] >= 0) {
+        chain.push({ edge: prevEdge[cur], fromT: 0, toT: 1 });
+        cur = prevNode[cur];
+      }
+      chain.reverse();
+      var seed = seedOf.get(cur);
+      path = [{ edge: seed.edge, fromT: seed.fromT, toT: 1 }]
+        .concat(chain)
+        .concat([{ edge: best.arrival.edge, fromT: 0, toT: best.arrival.toT }]);
+    }
+
+    var distanceM = 0, timeMin = 0, geometry = [], segments = [];
+    path.forEach(function (step) {
+      var frac = step.toT - step.fromT;
+      distanceM += frac * edgeCostM(g, step.edge);
+      timeMin += frac * edgeCostMin(g, step.edge);
+      var pts = subPolyline(g, step.edge, step.fromT, step.toT);
+      pts.forEach(function (pt) {
+        var last = geometry[geometry.length - 1];
+        if (!last || Math.abs(last[0] - pt[0]) > 1e-9 || Math.abs(last[1] - pt[1]) > 1e-9) {
+          geometry.push(pt);
+        }
+      });
+      var name = edgeName(g, step.edge);
+      var segDist = frac * edgeCostM(g, step.edge);
+      var lastSeg = segments[segments.length - 1];
+      if (lastSeg && lastSeg.name === name) lastSeg.distanceM += segDist;
+      else segments.push({ name: name, distanceM: segDist });
+    });
+
+    var t1 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    return {
+      distanceM: distanceM, timeMin: timeMin, cost: best.cost,
+      path: path, geometry: geometry, segments: segments,
+      stats: { settledNodes: settled, relaxedEdges: relaxed, ms: t1 - t0 }
+    };
+  }
+
+  // --- Multi-stop route -----------------------------------------------------
+  function routeStops(g, points, options) {
+    options = options || {};
+    var costType = options.cost === 'distance' ? 'distance' : 'time';
+    var snaps = points.map(function (pt) { return snap(g, pt.lon, pt.lat); });
+    if (snaps.some(function (s) { return !s; })) return null;
+    var n = points.length;
+    var order = points.map(function (_, i) { return i; });
+    var legCache = new Map();
+    function leg(i, j) {
+      var key = i * 1000 + j;
+      if (!legCache.has(key)) legCache.set(key, routeLeg(g, snaps[i], snaps[j], costType));
+      return legCache.get(key);
+    }
+    function legCost(i, j) {
+      var l = leg(i, j);
+      return l ? l.cost : Infinity;
+    }
+    if (options.reorder && n > 2) {
+      // Nearest neighbour, first/last preserved.
+      var remaining = new Set(order.slice(1, n - 1));
+      var tour = [0], cur = 0;
+      while (remaining.size) {
+        var next = -1, nextCost = Infinity;
+        remaining.forEach(function (j) {
+          var c = legCost(cur, j);
+          if (c < nextCost) { nextCost = c; next = j; }
+        });
+        tour.push(next); remaining.delete(next); cur = next;
+      }
+      tour.push(n - 1);
+      function tourCost(t) {
+        var sum = 0;
+        for (var i = 0; i + 1 < t.length; i++) sum += legCost(t[i], t[i + 1]);
+        return sum;
+      }
+      // 2-opt on intermediate stops only (directed costs: evaluate fully).
+      var improved = true, guard = 0;
+      while (improved && guard++ < 50) {
+        improved = false;
+        var base = tourCost(tour);
+        for (var i = 1; i < n - 1 && !improved; i++) {
+          for (var j = i + 1; j < n - 1; j++) {
+            var cand = tour.slice(0, i).concat(tour.slice(i, j + 1).reverse(), tour.slice(j + 1));
+            if (tourCost(cand) < base - 1e-9) { tour = cand; improved = true; break; }
+          }
+        }
+      }
+      order = tour;
+    }
+    var legs = [], totalDistanceM = 0, totalTimeMin = 0, geometry = [];
+    for (var k = 0; k + 1 < order.length; k++) {
+      var l = leg(order[k], order[k + 1]);
+      if (!l) return null;
+      legs.push({ fromStop: order[k], toStop: order[k + 1], leg: l });
+      totalDistanceM += l.distanceM;
+      totalTimeMin += l.timeMin;
+      l.geometry.forEach(function (pt) {
+        var last = geometry[geometry.length - 1];
+        if (!last || Math.abs(last[0] - pt[0]) > 1e-9 || Math.abs(last[1] - pt[1]) > 1e-9) {
+          geometry.push(pt);
+        }
+      });
+    }
+    return {
+      order: order, legs: legs, snaps: snaps, geometry: geometry,
+      totalDistanceM: totalDistanceM, totalTimeMin: totalTimeMin, costType: costType
+    };
+  }
+
+  var api = {
+    decodeGraph: decodeGraph, snap: snap, routeLeg: routeLeg,
+    routeStops: routeStops, edgeName: edgeName, edgeOneway: edgeOneway,
+    edgeCostM: edgeCostM, edgeCostMin: edgeCostMin
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  global.AlexRoute = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* AlexRoute prototype UI. Routing runs entirely in the browser on Ammar's
+   road network (graph.bin.gz); the basemap is display-only. */
+'use strict';
+
+const statusEl = document.getElementById('status');
+const stopsEl = document.getElementById('stops');
+const emptyEl = document.getElementById('empty');
+const calcBtn = document.getElementById('calc');
+const resultEl = document.getElementById('result');
+
+const map = L.map('map').setView([31.215, 29.93], 12);
+
+// Basemap is display-only (routing runs on Ammar's network). Several
+// providers because OSM tiles sometimes hang; Esri Street is the default,
+// like his Omayed site. If a provider keeps failing, fall back automatically.
+const basemaps = {
+  'شوارع Esri': L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+    { maxZoom: 19, attribution: 'Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors' }),
+  'صور جوية Esri': L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    { maxZoom: 19, attribution: 'Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics' }),
+  'فاتحة Esri': L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    { maxZoom: 19, attribution: 'Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors' }),
+  'OpenTopoMap': L.tileLayer(
+    'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+    { maxZoom: 17, subdomains: 'abc',
+      attribution: 'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' }),
+  'طبوغرافية Esri': L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+    { maxZoom: 19, attribution: 'Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors' }),
+  'OpenStreetMap': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  })
+};
+let currentBasemap = basemaps['شوارع Esri'].addTo(map);
+L.control.layers(basemaps, null, { position: 'topleft' }).addTo(map);
+map.on('baselayerchange', (e) => { currentBasemap = e.layer; tileErrors = 0; });
+
+let tileErrors = 0;
+Object.values(basemaps).forEach((layer) => layer.on('tileerror', () => {
+  if (layer !== currentBasemap) return;
+  tileErrors += 1;
+  if (tileErrors === 8) {
+    const fallback = layer === basemaps['فاتحة Esri']
+      ? basemaps['شوارع Esri'] : basemaps['فاتحة Esri'];
+    map.removeLayer(layer);
+    currentBasemap = fallback.addTo(map);
+    tileErrors = 0;
+    statusEl.textContent = 'الخريطة الأساسية علّقت، بدّلتها تلقائيًا لبديل تاني. تقدر تغيّرها من زرار الطبقات فوق.';
+  }
+}));
+
+let graph = null;
+// Shortest distance only: 'fastest time' would need live traffic, which the
+// network's fixed speeds cannot claim. Time stays as an estimate.
+const costType = 'distance';
+const stops = []; // {lon, lat, snap, marker}
+let routeLine = null;
+let lastResult = null;
+let visitRank = null; // stop index -> visit number after analysis
+
+async function loadGraph() {
+  const b64 = window.__ALEXROUTE_GRAPH_B64__;
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  let buffer;
+  if (typeof DecompressionStream !== 'undefined') {
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    buffer = await new Response(stream).arrayBuffer();
+  } else {
+    throw new Error('المتصفح لا يدعم فك ضغط البيانات (DecompressionStream)');
+  }
+  graph = AlexRoute.decodeGraph(buffer);
+  statusEl.textContent =
+    `الشبكة جاهزة: ${graph.edgeCount.toLocaleString('ar-EG')} قطعة طريق. دوس على الخريطة لإضافة محطة.`;
+  updateCalc();
+}
+
+function fmtDistance(m) {
+  return m >= 1000 ? (m / 1000).toFixed(2) + ' كم' : Math.round(m) + ' م';
+}
+function fmtTime(min) {
+  if (min < 60) return min.toFixed(1) + ' دقيقة';
+  const h = Math.floor(min / 60), m = Math.round(min % 60);
+  return h + ' ساعة و' + m + ' دقيقة';
+}
+
+function stopLabel(stop, i) {
+  const name = AlexRoute.edgeName(graph, stop.snap.edge);
+  return { title: `محطة ${i + 1}` + (name ? ' — ' + name : ''),
+           sub: stop.snap.distM > 25
+             ? `اتلزقت في أقرب طريق على بعد ${Math.round(stop.snap.distM)} م`
+             : 'على الطريق مباشرة' };
+}
+
+function renderStops() {
+  stopsEl.replaceChildren();
+  stops.forEach((stop, i) => {
+    stop.marker.setIcon(L.divIcon({
+      className: '', html: `<div class="stop-marker"><span>${visitRank ? visitRank[i] : i + 1}</span></div>`,
+      iconSize: [30, 30], iconAnchor: [15, 15]
+    }));
+    const li = document.createElement('li');
+    const badge = document.createElement('span');
+    badge.className = 'badge' + (visitRank ? ' visit' : ''); badge.textContent = visitRank ? visitRank[i] : i + 1;
+    const label = document.createElement('span');
+    label.className = 'stop-name';
+    const { title, sub } = stopLabel(stop, i);
+    const placeName = title.replace(/^محطة \d+/, '').replace(/^ — /, '');
+    const shownTitle = visitRank ? `الزيارة ${visitRank[i]}` + (placeName ? ' — ' + placeName : '') : title;
+    label.append(document.createTextNode(shownTitle));
+    const small = document.createElement('small');
+    small.textContent = sub;
+    label.append(small);
+    li.append(badge, label);
+    const mkBtn = (text, aria, fn) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'stop-btn'; b.textContent = text;
+      b.setAttribute('aria-label', aria);
+      b.addEventListener('click', fn);
+      return b;
+    };
+    if (i > 0) li.append(mkBtn('↑', 'نقل المحطة لأعلى', () => {
+      [stops[i - 1], stops[i]] = [stops[i], stops[i - 1]]; invalidateResult(); renderStops();
+    }));
+    if (i < stops.length - 1) li.append(mkBtn('↓', 'نقل المحطة لأسفل', () => {
+      [stops[i + 1], stops[i]] = [stops[i], stops[i + 1]]; invalidateResult(); renderStops();
+    }));
+    li.append(mkBtn('✕', 'حذف المحطة', () => {
+      map.removeLayer(stop.marker);
+      stops.splice(i, 1);
+      invalidateResult(); renderStops();
+    }));
+    stopsEl.append(li);
+  });
+  emptyEl.hidden = stops.length > 0;
+  updateCalc();
+}
+
+function invalidateResult() {
+  visitRank = null; lastResult = null; resultEl.hidden = true;
+  if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+  const gl = document.getElementById('google-links');
+  if (gl) gl.replaceChildren();
+  const gt = document.getElementById('google-links-title');
+  if (gt) gt.hidden = true;
+  const gn = document.getElementById('google-note');
+  if (gn) gn.hidden = true;
+}
+function updateCalc() {
+  calcBtn.disabled = !graph || stops.length < 2;
+}
+
+map.on('click', (e) => {
+  if (!graph) return;
+  const snap = AlexRoute.snap(graph, e.latlng.lng, e.latlng.lat);
+  if (!snap) {
+    statusEl.textContent = 'النقطة دي بعيدة عن شبكة الطرق، جرّب نقطة أقرب لطريق.';
+    return;
+  }
+  const marker = L.marker([snap.lat, snap.lon]).addTo(map);
+  stops.push({ lon: e.latlng.lng, lat: e.latlng.lat, snap, marker });
+  invalidateResult();
+  renderStops();
+});
+
+
+document.getElementById('reorder').addEventListener('change', invalidateResult);
+document.getElementById('clear').addEventListener('click', () => {
+  stops.forEach(s => map.removeLayer(s.marker));
+  stops.length = 0;
+  invalidateResult();
+  renderStops();
+});
+
+calcBtn.addEventListener('click', () => {
+  const reorder = document.getElementById('reorder').checked;
+  const t0 = performance.now();
+  const result = AlexRoute.routeStops(
+    graph, stops.map(s => ({ lon: s.lon, lat: s.lat })), { cost: costType, reorder });
+  const ms = performance.now() - t0;
+  if (!result) {
+    statusEl.textContent = 'مفيش مسار متصل بين المحطات دي على الشبكة.';
+    return;
+  }
+  if (routeLine) map.removeLayer(routeLine);
+  const latlngs = result.geometry.map(([lon, lat]) => [lat, lon]);
+  routeLine = L.layerGroup([
+    L.polyline(latlngs, { color: '#ffffff', weight: 10, opacity: 0.9 }),
+    L.polyline(latlngs, { color: '#1a73e8', weight: 6, opacity: 0.95 })
+  ]).addTo(map);
+  map.fitBounds(L.latLngBounds(latlngs), { padding: [30, 30] });
+
+  document.getElementById('totals').textContent =
+    `إجمالي أقصر مسافة: ${fmtDistance(result.totalDistanceM)} · وقت تقديري بدون زحمة: ${fmtTime(result.totalTimeMin)}`;
+  const legsEl = document.getElementById('legs');
+  legsEl.replaceChildren();
+  result.legs.forEach(({ leg }, pos) => {
+    const li = document.createElement('li');
+    li.textContent = `من الزيارة ${pos + 1} للزيارة ${pos + 2}: ` +
+      `${fmtDistance(leg.distanceM)} · ${fmtTime(leg.timeMin)}`;
+    legsEl.append(li);
+  });
+  const streets = [];
+  result.legs.forEach(({ leg }) => leg.segments.forEach(seg => {
+    if (seg.name && seg.distanceM > 80 && streets[streets.length - 1] !== seg.name) {
+      streets.push(seg.name);
+    }
+  }));
+  document.getElementById('streets').textContent =
+    streets.length ? streets.join(' ← ') : 'أسماء الشوارع غير متاحة على هذا المسار.';
+  lastResult = result;
+  visitRank = {};
+  result.order.forEach((stopIdx, pos) => { visitRank[stopIdx] = pos + 1; });
+  renderStops();
+  const visitEl = document.getElementById('visit-order');
+  visitEl.replaceChildren();
+  result.order.forEach((stopIdx, pos) => {
+    const li = document.createElement('li');
+    const name = AlexRoute.edgeName(graph, stops[stopIdx].snap.edge);
+    li.textContent = (name || 'نقطة على الخريطة') +
+      (pos === 0 ? ' (البداية)' : pos === result.order.length - 1 ? ' (آخر محطة)' : '');
+    visitEl.append(li);
+  });
+  renderGoogleLinks();
+  resultEl.hidden = false;
+  statusEl.textContent = `اتحسب المسار في ${Math.round(ms)} مللي ثانية على شبكتك، والأرقام على الخريطة بقت بترتيب الزيارة.`;
+});
+
+
+
+// --- Delivery report (print) + Google Maps export ---
+function orderedStops() {
+  return lastResult.order.map((i) => stops[i]);
+}
+function escapeHtml(t) {
+  return String(t).replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+document.getElementById('report-btn').addEventListener('click', () => {
+  if (!lastResult) return;
+  const rows = orderedStops().map((stop, pos) => {
+    const name = AlexRoute.edgeName(graph, stop.snap.edge) || 'نقطة على الخريطة';
+    const leg = pos === 0 ? null : lastResult.legs[pos - 1].leg;
+    const legText = leg ? `${fmtDistance(leg.distanceM)} · ${fmtTime(leg.timeMin)}` : 'نقطة البداية';
+    return `<tr><td>${pos + 1}</td><td>${escapeHtml(name)}</td><td>${legText}</td></tr>`;
+  }).join('');
+  const streets = document.getElementById('streets').textContent;
+  const w = window.open('', '_blank');
+  if (!w) { statusEl.textContent = 'المتصفح منع نافذة التقرير، اسمح بالنوافذ المنبثقة وجرّب تاني.'; return; }
+  w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>تقرير التوصيل — AlexRoute</title>
+<style>body{font-family:system-ui,Tahoma,sans-serif;margin:32px;color:#202124}
+h1{color:#1a73e8}table{width:100%;border-collapse:collapse;margin:16px 0}
+th,td{border:1px solid #dadce0;padding:10px;text-align:right}
+th{background:#e8f0fe}.total{font-size:18px;font-weight:700}</style></head><body>
+<h1>تقرير التوصيل — مسارات إسكندرية</h1>
+<p>التاريخ: ${new Date().toLocaleString('ar-EG')}</p>
+<p class="total">الإجمالي: ${fmtDistance(lastResult.totalDistanceM)} · ${fmtTime(lastResult.totalTimeMin)}</p>
+<table><thead><tr><th>الترتيب</th><th>المكان / الشارع</th><th>المسافة والوقت من المحطة اللي قبلها</th></tr></thead>
+<tbody>${rows}</tbody></table>
+<h2>الشوارع الرئيسية</h2><p>${escapeHtml(streets)}</p>
+<p>اتحسب على شبكة طرق إسكندرية الخاصة بـ AlexRoute، والوقت تقديري حسب سرعات الشبكة مش حركة مرور لحظية.</p>
+<script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();
+});
+
+function renderGoogleLinks() {
+  const listEl = document.getElementById('google-links');
+  const titleEl = document.getElementById('google-links-title');
+  const note = document.getElementById('google-note');
+  listEl.replaceChildren();
+  if (!lastResult) { titleEl.hidden = true; note.hidden = true; return; }
+  const ordered = orderedStops();
+  const pts = ordered.map((s) => `${s.snap.lat.toFixed(6)},${s.snap.lon.toFixed(6)}`);
+  // Google Maps URLs: up to 9 waypoints on desktop/app, but only 3 in a
+  // mobile browser, so each link carries 5 visits and the next link starts
+  // at the last visit of the previous one — same order, nothing dropped.
+  const chunks = [];
+  for (let i = 0; i < pts.length - 1; i += 4) chunks.push([i, Math.min(i + 5, pts.length)]);
+  chunks.forEach(([from, to], ci) => {
+    const chunk = pts.slice(from, to);
+    const params = new URLSearchParams({
+      api: '1', origin: chunk[0], destination: chunk[chunk.length - 1],
+      travelmode: 'driving'
+    });
+    if (chunk.length > 2) params.set('waypoints', chunk.slice(1, -1).join('|'));
+    // Distance/time of this part from our own analysis legs.
+    let d = 0, t = 0;
+    for (let k = from; k < to - 1; k++) {
+      d += lastResult.legs[k].leg.distanceM;
+      t += lastResult.legs[k].leg.timeMin;
+    }
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = 'https://www.google.com/maps/dir/?' + params.toString();
+    a.target = '_blank'; a.rel = 'noopener';
+    const label = document.createElement('span');
+    label.textContent = `رابط ${ci + 1}: من الزيارة ${from + 1} للزيارة ${to}`;
+    const meta = document.createElement('small');
+    meta.textContent = `${fmtDistance(d)} · ${fmtTime(t)}`;
+    a.append(label, meta);
+    li.append(a);
+    listEl.append(li);
+  });
+  titleEl.hidden = false;
+  note.hidden = false;
+  note.textContent = chunks.length > 1
+    ? `المسار متقسم على ${chunks.length} روابط Google بنفس ترتيب الزيارة، كل رابط بيبدأ من آخر زيارة في اللي قبله. افتحهم واحد ورا التاني.`
+    : 'رابط واحد يكفي المسار كله بنفس ترتيب الزيارة.';
+}
+document.getElementById('google-btn').addEventListener('click', () => {
+  renderGoogleLinks();
+  document.getElementById('google-links-title')
+    .scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+// --- Street search over Ammar's own network names (no external geocoder) ---
+let nameBestEdge = null;
+function normalizeArabic(t) {
+  return t.toLowerCase().replace(/[ً-ٰٟ]/g, '')
+    .replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
+}
+function buildNameIndex() {
+  nameBestEdge = new Map();
+  for (let e = 0; e < graph.edgeCount; e++) {
+    const idx = graph.edgeNameIdx[e];
+    if (!idx) continue;
+    const prev = nameBestEdge.get(idx);
+    if (prev === undefined || graph.edgeCostDm[e] > graph.edgeCostDm[prev]) {
+      nameBestEdge.set(idx, e);
+    }
+  }
+}
+const searchEl = document.getElementById('search');
+const searchResultsEl = document.getElementById('search-results');
+searchEl.addEventListener('input', () => {
+  const q = normalizeArabic(searchEl.value);
+  searchResultsEl.replaceChildren();
+  if (!graph || q.length < 2) { searchResultsEl.hidden = true; return; }
+  if (!nameBestEdge) buildNameIndex();
+  const hits = [];
+  graph.meta.names.forEach((name, i) => {
+    const n = normalizeArabic(name);
+    if (n.includes(q)) hits.push({ name, idx: i + 1, starts: n.startsWith(q) });
+  });
+  hits.sort((a, b) => (b.starts - a.starts) || a.name.length - b.name.length);
+  hits.slice(0, 8).forEach(({ name, idx }) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = name;
+    b.addEventListener('click', () => {
+      const e = nameBestEdge.get(idx);
+      const mid = graph.geomOff[e] + Math.floor(graph.edgeGeomCnt[e] / 2);
+      const lon = graph.geomLon[mid], lat = graph.geomLat[mid];
+      map.setView([lat, lon], Math.max(map.getZoom(), 15));
+      map.fire('click', { latlng: L.latLng(lat, lon) });
+      searchResultsEl.hidden = true;
+      searchEl.value = '';
+    });
+    li.append(b); searchResultsEl.append(li);
+  });
+  searchResultsEl.hidden = hits.length === 0;
+});
+document.addEventListener('click', (ev) => {
+  if (!document.getElementById('searchbar').contains(ev.target)) {
+    searchResultsEl.hidden = true;
+  }
+});
+
+// --- My location (Google-Maps-familiar) ---
+document.getElementById('locate').addEventListener('click', () => {
+  if (!navigator.geolocation) {
+    statusEl.textContent = 'المتصفح لا يدعم تحديد الموقع.';
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    (pos) => map.setView([pos.coords.latitude, pos.coords.longitude], 16),
+    () => { statusEl.textContent = 'تعذر تحديد موقعك، اتأكد من إذن الموقع.'; },
+    { enableHighAccuracy: true, timeout: 10000 });
+});
+
+loadGraph().catch(err => {
+  statusEl.textContent = 'تعذر تحميل شبكة الطرق: ' + err.message +
+    ' (الصفحة لازم تتفتح من سيرفر أو GitHub Pages، مش ملف محلي مباشرة)';
+});
+
+</script>
+</body>
+</html>
