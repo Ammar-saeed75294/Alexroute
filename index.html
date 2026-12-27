@@ -104,13 +104,19 @@ button:active{transform:scale(.98)}
   display:flex;flex-direction:column;background:var(--sheet);
   backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
   border-radius:24px 24px 0 0;box-shadow:0 -6px 28px rgba(38,41,46,.16);
-  padding:6px 16px calc(14px + env(safe-area-inset-bottom));
+  padding:0 16px calc(14px + env(safe-area-inset-bottom));
   transition:height .35s cubic-bezier(.32,.72,.24,1)}
 #panel.dragging{transition:none}
-.panel-grab{flex:0 0 auto;width:44px;height:5px;border-radius:99px;background:rgba(38,41,46,.22);
-  margin:2px auto 8px;cursor:grab;touch-action:none}
-#panel header{flex:0 0 auto;touch-action:none;cursor:grab}
-.panel-head{display:flex;align-items:center;gap:8px;min-height:32px}
+/* Big, easy drag zone: full sheet width, 56px tall touch target with a
+   clear wide grip pill — no need to hit the little line exactly. */
+.panel-grab{flex:0 0 auto;width:calc(100% + 32px);height:56px;margin:0 -16px;padding:0 16px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+.panel-grab::before{content:"";width:72px;height:7px;border-radius:99px;
+  background:rgba(38,41,46,.38);box-shadow:0 1px 0 rgba(255,255,255,.55) inset}
+#panel.dragging .panel-grab::before{background:rgba(38,41,46,.55)}
+#panel header{flex:0 0 auto;touch-action:none;cursor:grab;padding-bottom:6px}
+.panel-head{display:flex;align-items:center;gap:8px;min-height:48px}
 .panel-title{font-size:17px;font-weight:800;margin:0}
 #panel-count{background:rgba(232,89,12,.14);color:var(--brand-dark)}
 #panel-close{margin-inline-start:auto;width:36px;height:36px;border:0;border-radius:50%;
@@ -458,7 +464,7 @@ body.nav-on #topbar,body.nav-on #panel,body.nav-on #status,body.nav-on .fab-stac
 
 
 <section id="panel" data-sheet="peek" aria-label="لوحة التخطيط">
-  <div class="panel-grab" aria-hidden="true"></div>
+  <div class="panel-grab" role="button" aria-label="اسحب اللوحة لفوق أو لتحت"></div>
   <header>
     <div class="panel-head">
       <h2 class="panel-title">المحطات</h2>

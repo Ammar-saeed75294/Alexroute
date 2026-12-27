@@ -1,4 +1,4 @@
-const CACHE="engazny-pwa-v18";
+const CACHE="engazny-pwa-v19";
 const CORE=["./","./index.html","./manifest.webmanifest","./icon.svg",
 "./leaflet.css","./leaflet.js","./leaflet-rotate.js","./maplibre-gl.css","./maplibre-gl.js","./pako_inflate.min.js",
 "./graph-1.js","./graph-2.js","./graph-3.js","./graph-4.js","./graph-5.js","./graph-6.js","./graph-7.js"];
