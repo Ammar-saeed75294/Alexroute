@@ -84,6 +84,8 @@ button:active{transform:scale(.98)}
   background:var(--sheet);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
   box-shadow:var(--shadow);font-size:18px;font-weight:800;color:var(--ink)}
 .fab svg{width:21px;height:21px}
+.fab:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
+.fab:not(:disabled){cursor:pointer}
 #locate.following{background:var(--brand);color:#fff}
 #fab-3d{font-size:14px}
 #fab-3d.ready{color:var(--brand-dark)}
@@ -145,9 +147,6 @@ body[data-tab="google"] #tab-stops,body[data-tab="google"] #result{display:none!
 .check{display:flex;gap:9px;align-items:center;font-size:14.5px;font-weight:700;min-height:44px}
 .check input{width:20px;height:20px;accent-color:var(--brand)}
 .actions{display:grid;grid-template-columns:2fr 1fr;gap:8px}
-.history-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.history-actions button{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface,#fff);font:inherit;font-weight:700;cursor:pointer}
-.history-actions button:disabled{opacity:.4;cursor:not-allowed}
 .actions button,.result-actions button{min-height:48px;border-radius:999px;
   border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:800}
 .actions .primary{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -377,6 +376,8 @@ body.nav-on #topbar,body.nav-on #panel,body.nav-on #status,body.nav-on .fab-stac
 </header>
 
 <div class="fab-stack">
+  <button type="button" id="undo" class="fab" aria-label="تراجع" title="تراجع" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+  <button type="button" id="redo" class="fab" aria-label="إعادة" title="إعادة" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
   <button type="button" id="basemap-btn" class="fab" aria-label="الخريطة الأساسية" title="الخريطة الأساسية">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 8l-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
   </button>
@@ -475,10 +476,6 @@ body.nav-on #topbar,body.nav-on #panel,body.nav-on #status,body.nav-on .fab-stac
           <input type="checkbox" id="reorder">
           أفضل ترتيب للمحطات
         </label>
-        <div class="history-actions">
-          <button type="button" id="undo" disabled>↩ تراجع</button>
-          <button type="button" id="redo" disabled>↪ إعادة</button>
-        </div>
         <div class="actions">
           <button type="button" id="calc" class="primary" disabled>احسب المسار</button>
           <button type="button" id="clear">مسح الكل</button>
