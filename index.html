@@ -148,6 +148,17 @@ body[data-tab="google"] #tab-stops,body[data-tab="google"] #result{display:none!
 .actions .primary{background:var(--brand);border-color:var(--brand);color:#fff}
 .actions .primary:disabled{opacity:.4;cursor:not-allowed}
 
+/* Confirm before adding a stop over a calculated result */
+#add-stop-confirm{border:0;border-radius:22px;padding:22px 20px 18px;max-width:min(92vw,380px);
+  background:var(--card);color:var(--ink);box-shadow:0 18px 50px rgba(38,41,46,.35);text-align:center}
+#add-stop-confirm::backdrop{background:rgba(38,41,46,.45)}
+#add-stop-confirm h2{margin:0 0 8px;font-size:18px;font-weight:900}
+#add-stop-confirm p{margin:0 0 18px;font-size:15px;line-height:1.8;color:var(--muted);font-weight:600}
+#add-stop-confirm .confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#add-stop-confirm button{min-height:50px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card);font-size:15px;font-weight:800}
+#add-stop-confirm #confirm-add-stop{background:var(--brand);border-color:var(--brand);color:#fff}
+
 /* Result: big distance first, Citymapper chained leg strip */
 .summary-head{display:flex;align-items:center;gap:8px}
 .summary-label{font-size:13px;font-weight:800;color:var(--muted)}
@@ -387,6 +398,15 @@ body.nav-on #topbar,body.nav-on #panel,body.nav-on #status,body.nav-on .fab-stac
     <button type="button" id="nav3d-delivered">تم التسليم</button>
   </div>
 </div>
+
+<dialog id="add-stop-confirm" aria-labelledby="add-stop-confirm-title">
+  <h2 id="add-stop-confirm-title">عايز تزود نقطة جديدة؟</h2>
+  <p>النتيجة المحسوبة هتتمسح وهتحتاج تحسب من جديد.</p>
+  <div class="confirm-actions">
+    <button type="button" id="confirm-add-stop">أيوه، زود نقطة</button>
+    <button type="button" id="cancel-add-stop">لا، إلغاء</button>
+  </div>
+</dialog>
 
 <section id="panel" data-sheet="peek" aria-label="لوحة التخطيط">
   <div class="panel-grab" aria-hidden="true"></div>
@@ -1183,18 +1203,43 @@ function updateCalc() {
   if (peekBtn) peekBtn.disabled = calcBtn.disabled;
 }
 
-map.on('click', (e) => {
-  if (!graph) return;
-  const snap = AlexRoute.snap(graph, e.latlng.lng, e.latlng.lat);
+function addStopAt(latlng) {
+  const snap = AlexRoute.snap(graph, latlng.lng, latlng.lat);
   if (!snap) {
     statusEl.textContent = 'النقطة دي بعيدة عن شبكة الطرق، جرّب نقطة أقرب لطريق.';
     return;
   }
   const marker = L.marker([snap.lat, snap.lon]).addTo(map);
-  stops.push({ lon: e.latlng.lng, lat: e.latlng.lat, snap, marker });
+  stops.push({ lon: latlng.lng, lat: latlng.lat, snap, marker });
   invalidateResult();
   renderStops();
   if (stops.length === 1) setSheet('half');
+}
+
+// After «احسب المسار», an accidental map tap must not add a stop and
+// wipe the calculated result: ask first, add only on confirmation.
+let pendingStopLatLng = null;
+const addStopDialog = document.getElementById('add-stop-confirm');
+document.getElementById('confirm-add-stop').addEventListener('click', () => {
+  const latlng = pendingStopLatLng;
+  pendingStopLatLng = null;
+  addStopDialog.close();
+  if (latlng) addStopAt(latlng);
+});
+document.getElementById('cancel-add-stop').addEventListener('click', () => {
+  pendingStopLatLng = null;
+  addStopDialog.close();
+});
+addStopDialog.addEventListener('cancel', () => { pendingStopLatLng = null; });
+
+map.on('click', (e) => {
+  if (!graph) return;
+  if (lastResult) {
+    pendingStopLatLng = e.latlng;
+    if (!addStopDialog.open) addStopDialog.showModal();
+    return;
+  }
+  addStopAt(e.latlng);
 });
 
 
