@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="maplibre-gl.css">
 <style>
 /* انجزني ⚡ map-1 «خرائط هادية»: Apple Maps / Citymapper calm map.
    Full-bleed muted map is the hero; floating translucent search pill +
@@ -444,9 +444,10 @@ body.nav-on #topbar,body.nav-on #panel,body.nav-on #status,body.nav-on .fab-stac
   </div>
 </section>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate.js"></script>
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="leaflet.js"></script>
+<script src="leaflet-rotate.js"></script>
+<script src="maplibre-gl.js"></script>
+<script src="pako_inflate.min.js"></script>
 <script src="graph-1.js"></script>
 <script src="graph-2.js"></script>
 <script src="graph-3.js"></script>
@@ -1034,11 +1035,13 @@ async function loadGraph() {
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   let buffer;
-  if (typeof DecompressionStream !== 'undefined') {
+  try {
+    if (typeof DecompressionStream === 'undefined') throw new Error('no DecompressionStream');
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     buffer = await new Response(stream).arrayBuffer();
-  } else {
-    throw new Error('المتصفح لا يدعم فك ضغط البيانات (DecompressionStream)');
+  } catch (e) {
+    if (window.pako && pako.ungzip) buffer = pako.ungzip(bytes).buffer;
+    else throw e;
   }
   graph = AlexRoute.decodeGraph(buffer);
   statusEl.textContent =
