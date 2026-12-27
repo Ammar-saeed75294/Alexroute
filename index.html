@@ -1084,7 +1084,7 @@ const stops = []; // {lon, lat, snap, marker}
 // Undo/redo for planning edits only (add/delete/reorder/clear stops).
 // Snapshots are stop coordinates; markers/snaps are rebuilt on restore.
 const undoStack = [], redoStack = [];
-const HISTORY_CAP = 50;
+const HISTORY_CAP = 5; // keep only the last 5 steps so history data stays small
 function stopsSnapshot() { return stops.map(s => ({ lon: s.lon, lat: s.lat })); }
 function updateHistoryButtons() {
   const u = document.getElementById('undo'), r = document.getElementById('redo');
@@ -1113,11 +1113,13 @@ function restoreStops(snapshot) {
 function undoEdit() {
   if (!undoStack.length) return;
   redoStack.push(stopsSnapshot());
+  if (redoStack.length > HISTORY_CAP) redoStack.shift();
   restoreStops(undoStack.pop());
 }
 function redoEdit() {
   if (!redoStack.length) return;
   undoStack.push(stopsSnapshot());
+  if (undoStack.length > HISTORY_CAP) undoStack.shift();
   restoreStops(redoStack.pop());
 }
 let routeLine = null;
