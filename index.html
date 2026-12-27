@@ -1282,7 +1282,7 @@ th,td{border:1px solid #dee2e6;padding:10px;text-align:right}th{background:#fff4
 <tbody>${rows}</tbody></table>
 <h2>الشوارع الرئيسية</h2><p>${escapeHtml(streets)}</p>
 <p>اتحسب على شبكة طرق إسكندرية الخاصة بـ انجزني، والوقت تقديري حسب سرعات الشبكة مش حركة مرور لحظية.</p>
-<script>window.onload=()=>window.print()<\/script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{});});}</script>
+<script>window.onload=()=>window.print()<\/script>
 </body></html>`);
   w.document.close();
 });
@@ -2461,6 +2461,10 @@ loadGraph().catch(err => {
   });
   syncNav();
 })();
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{});});}
+window.addEventListener("error",function(e){var el=document.getElementById("status");if(el&&el.textContent.indexOf("تحميل شبكة")>=0)el.textContent="حصل خطأ في التحميل: "+(e.message||"غير معروف")+" — حدّث الصفحة، ولو استمر ابعت سكرين شوت.";});
 </script>
 </body>
 </html>
