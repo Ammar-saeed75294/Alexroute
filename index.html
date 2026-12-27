@@ -225,6 +225,9 @@ body[data-tab="google"] #tab-stops,body[data-tab="google"] #result{display:none!
   display:grid;place-items:center;font-weight:800;font-size:14px}
 .stop-marker span{transform:rotate(45deg)}
 .stop-marker.done{background:#3a3f46}
+.stop-marker.warehouse{background:#26292e}
+#stops li.auto-return{border:1.5px dashed var(--brand);opacity:.92}
+.nav3d-visit.return{background:#26292e}
 .my-dot{width:22px;height:22px;border-radius:50%;background:var(--brand);
   border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.35);position:relative}
 .my-dot .cone{position:absolute;left:50%;top:-14px;width:0;height:0;transform:translateX(-50%);
@@ -1027,7 +1030,34 @@ const costType = 'distance';
 const stops = []; // {lon, lat, snap, marker}
 let routeLine = null;
 let lastResult = null;
-let visitRank = null; // stop index -> visit number after analysis
+let visitRank = null; // order stop index -> visit number after analysis
+// First stop = warehouse/start (no checkmark, not a delivery). After the
+// last order an automatic return to that first point is appended as the
+// final leg (also no checkmark); only the orders in between are numbered
+// and reordered. routeList is stops + that virtual return stop, in the
+// index space of lastResult.order.
+let routeList = [];
+let returnIdx = -1;
+function isReturnIdx(i) { return i === returnIdx; }
+function stopAt(i) { return routeList[i] || stops[i]; }
+function posLabel(idx) {
+  if (idx === 0) return 'المخزن';
+  if (isReturnIdx(idx)) return 'عودة للمخزن';
+  return 'الزيارة ' + (visitRank ? visitRank[idx] : idx);
+}
+function posShort(idx) {
+  if (idx === 0) return '⌂';
+  if (isReturnIdx(idx)) return '↩';
+  return String(visitRank ? visitRank[idx] : idx);
+}
+function destLabel(idx) { return isReturnIdx(idx) ? 'return' : (visitRank ? visitRank[idx] : idx); }
+// He already added the start again as the last stop: that IS the return,
+// don't append a duplicate.
+function manualReturn() {
+  return stops.length >= 2 &&
+    haversineM(stops[0].snap.lat, stops[0].snap.lon,
+               stops[stops.length - 1].snap.lat, stops[stops.length - 1].snap.lon) <= 50;
+}
 
 async function loadGraph() {
   const b64 = window.__ALEXROUTE_GRAPH_B64__;
@@ -1068,19 +1098,30 @@ function stopLabel(stop, i) {
 
 function renderStops() {
   stopsEl.replaceChildren();
+  const manual = manualReturn();
   stops.forEach((stop, i) => {
+    const isStart = i === 0;
+    const isManualReturn = manual && i === stops.length - 1 && i > 0;
+    const mark = isStart ? '⌂' : isManualReturn ? '↩'
+      : (visitRank ? visitRank[i] : i);
     stop.marker.setIcon(L.divIcon({
-      className: '', html: `<div class="stop-marker"><span>${visitRank ? visitRank[i] : i + 1}</span></div>`,
+      className: '', html: `<div class="stop-marker${isStart || isManualReturn ? ' warehouse' : ''}"><span>${mark}</span></div>`,
       iconSize: [32, 32], iconAnchor: [16, 16]
     }));
     const li = document.createElement('li');
     const badge = document.createElement('span');
-    badge.className = 'badge' + (visitRank ? ' visit' : ''); badge.textContent = visitRank ? visitRank[i] : i + 1;
+    badge.className = 'badge' + (visitRank && !isStart && !isManualReturn ? ' visit' : '');
+    badge.textContent = mark;
     const label = document.createElement('span');
     label.className = 'stop-name';
     const { title, sub } = stopLabel(stop, i);
     const placeName = title.replace(/^محطة \d+/, '').replace(/^ — /, '');
-    const shownTitle = visitRank ? `الزيارة ${visitRank[i]}` + (placeName ? ' — ' + placeName : '') : title;
+    const shownTitle = isStart
+      ? 'المخزن / نقطة البداية' + (placeName ? ' — ' + placeName : '')
+      : isManualReturn
+        ? 'عودة للمخزن/نقطة البداية' + (placeName ? ' — ' + placeName : '')
+        : (visitRank ? `الزيارة ${visitRank[i]}` : `أوردر ${i}`) +
+          (placeName ? ' — ' + placeName : '');
     label.append(document.createTextNode(shownTitle));
     const small = document.createElement('small');
     small.textContent = sub;
@@ -1106,13 +1147,27 @@ function renderStops() {
     }));
     stopsEl.append(li);
   });
+  if (stops.length >= 2 && !manual) {
+    const li = document.createElement('li');
+    li.className = 'auto-return';
+    const badge = document.createElement('span');
+    badge.className = 'badge'; badge.textContent = '↩';
+    const label = document.createElement('span');
+    label.className = 'stop-name';
+    label.append(document.createTextNode('عودة للمخزن/نقطة البداية'));
+    const small = document.createElement('small');
+    small.textContent = 'بتتزود تلقائيًا في آخر المسار بعد آخر أوردر';
+    label.append(small);
+    li.append(badge, label);
+    stopsEl.append(li);
+  }
   emptyEl.hidden = stops.length > 0;
   updateCalc();
 }
 
 function invalidateResult() {
   if (typeof nav !== 'undefined' && nav.active) stopNav();
-  visitRank = null; lastResult = null; resultEl.hidden = true;
+  visitRank = null; lastResult = null; routeList = []; returnIdx = -1; resultEl.hidden = true;
   if (document.getElementById('panel').dataset.sheet === 'mini') setSheet('peek');
   if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
   const gl = document.getElementById('google-links');
@@ -1154,8 +1209,10 @@ document.getElementById('clear').addEventListener('click', () => {
 calcBtn.addEventListener('click', () => {
   const reorder = document.getElementById('reorder').checked;
   const t0 = performance.now();
-  const result = AlexRoute.routeStops(
-    graph, stops.map(s => ({ lon: s.lon, lat: s.lat })), { cost: costType, reorder });
+  const manual = manualReturn();
+  const pts = stops.map(s => ({ lon: s.lon, lat: s.lat }));
+  if (!manual) pts.push({ lon: stops[0].lon, lat: stops[0].lat }); // auto return
+  const result = AlexRoute.routeStops(graph, pts, { cost: costType, reorder });
   const ms = performance.now() - t0;
   if (!result) {
     statusEl.textContent = 'مفيش مسار متصل بين المحطات دي على الشبكة.';
@@ -1173,12 +1230,6 @@ calcBtn.addEventListener('click', () => {
     `إجمالي أقصر مسافة: ${fmtDistance(result.totalDistanceM)} · وقت تقديري بدون زحمة: ${fmtTime(result.totalTimeMin)}`;
   const legsEl = document.getElementById('legs');
   legsEl.replaceChildren();
-  result.legs.forEach(({ leg }, pos) => {
-    const li = document.createElement('li');
-    li.textContent = `من الزيارة ${pos + 1} للزيارة ${pos + 2}: ` +
-      `${fmtDistance(leg.distanceM)} · ${fmtTime(leg.timeMin)}`;
-    legsEl.append(li);
-  });
   const streets = [];
   result.legs.forEach(({ leg }) => leg.segments.forEach(seg => {
     if (seg.name && seg.distanceM > 80 && streets[streets.length - 1] !== seg.name) {
@@ -1188,16 +1239,32 @@ calcBtn.addEventListener('click', () => {
   document.getElementById('streets').textContent =
     streets.length ? streets.join(' ← ') : 'أسماء الشوارع غير متاحة على هذا المسار.';
   lastResult = result;
+  routeList = stops.slice();
+  if (!manual) routeList.push({ lon: stops[0].lon, lat: stops[0].lat,
+    snap: stops[0].snap, marker: stops[0].marker, autoReturn: true });
+  returnIdx = routeList.length - 1;
   visitRank = {};
-  result.order.forEach((stopIdx, pos) => { visitRank[stopIdx] = pos + 1; });
+  let visitNo = 0;
+  result.order.forEach((stopIdx) => {
+    if (stopIdx !== 0 && !isReturnIdx(stopIdx)) visitRank[stopIdx] = ++visitNo;
+  });
+  result.legs.forEach(({ fromStop, toStop, leg }) => {
+    const li = document.createElement('li');
+    li.dataset.from = posShort(fromStop);
+    li.dataset.to = posShort(toStop);
+    li.textContent = `من ${posLabel(fromStop)} إلى ${posLabel(toStop)}: ` +
+      `${fmtDistance(leg.distanceM)} · ${fmtTime(leg.timeMin)}`;
+    legsEl.append(li);
+  });
   renderStops();
   const visitEl = document.getElementById('visit-order');
   visitEl.replaceChildren();
-  result.order.forEach((stopIdx, pos) => {
+  result.order.forEach((stopIdx) => {
     const li = document.createElement('li');
-    const name = AlexRoute.edgeName(graph, stops[stopIdx].snap.edge);
-    li.textContent = (name || 'نقطة على الخريطة') +
-      (pos === 0 ? ' (البداية)' : pos === result.order.length - 1 ? ' (آخر محطة)' : '');
+    const name = AlexRoute.edgeName(graph, stopAt(stopIdx).snap.edge) || 'نقطة على الخريطة';
+    li.textContent = stopIdx === 0 ? `⌂ المخزن / نقطة البداية — ${name}`
+      : isReturnIdx(stopIdx) ? `↩ عودة للمخزن/نقطة البداية — ${name}`
+      : `الزيارة ${visitRank[stopIdx]} — ${name}`;
     visitEl.append(li);
   });
   renderGoogleLinks();
@@ -1212,7 +1279,7 @@ calcBtn.addEventListener('click', () => {
 
 // --- Delivery report (print) + Google Maps export ---
 function orderedStops() {
-  return lastResult.order.map((i) => stops[i]);
+  return lastResult.order.map((i) => stopAt(i));
 }
 function escapeHtml(t) {
   return String(t).replace(/[&<>"']/g, (c) =>
@@ -1220,11 +1287,15 @@ function escapeHtml(t) {
 }
 document.getElementById('report-btn').addEventListener('click', () => {
   if (!lastResult) return;
-  const rows = orderedStops().map((stop, pos) => {
-    const name = AlexRoute.edgeName(graph, stop.snap.edge) || 'نقطة على الخريطة';
+  const rows = lastResult.order.map((stopIdx, pos) => {
+    const stop = stopAt(stopIdx);
+    const street = AlexRoute.edgeName(graph, stop.snap.edge) || 'نقطة على الخريطة';
+    const name = stopIdx === 0 ? 'المخزن / نقطة البداية — ' + street
+      : isReturnIdx(stopIdx) ? 'عودة للمخزن/نقطة البداية — ' + street
+      : street;
     const leg = pos === 0 ? null : lastResult.legs[pos - 1].leg;
-    const legText = leg ? `${fmtDistance(leg.distanceM)} · ${fmtTime(leg.timeMin)}` : 'نقطة البداية';
-    return `<tr><td>${pos + 1}</td><td>${escapeHtml(name)}</td><td>${legText}</td></tr>`;
+    const legText = leg ? `${fmtDistance(leg.distanceM)} · ${fmtTime(leg.timeMin)}` : 'نقطة البداية (المخزن)';
+    return `<tr><td>${posShort(stopIdx)}</td><td>${escapeHtml(name)}</td><td>${legText}</td></tr>`;
   }).join('');
   const streets = document.getElementById('streets').textContent;
   const w = window.open('', '_blank');
@@ -1318,7 +1389,7 @@ function renderGoogleLinks() {
     a.href = 'https://www.google.com/maps/dir/?' + params.toString();
     a.target = '_blank'; a.rel = 'noopener';
     const label = document.createElement('span');
-    label.textContent = `رابط ${ci + 1}: من الزيارة ${from + 1} للزيارة ${to}`;
+    label.textContent = `رابط ${ci + 1}: من ${posLabel(lastResult.order[from])} إلى ${posLabel(lastResult.order[to - 1])}`;
     const meta = document.createElement('small');
     meta.textContent = `${fmtDistance(d)} · ${fmtTime(t)}`;
     a.append(label, meta);
@@ -1329,7 +1400,7 @@ function renderGoogleLinks() {
   note.hidden = false;
   note.textContent = chunks.length > 1
     ? `المسار متقسم على ${chunks.length} روابط Google بنفس ترتيب الزيارة، كل رابط بيبدأ من آخر زيارة في اللي قبله. افتحهم واحد ورا التاني.`
-    : 'رابط واحد يكفي المسار كله بنفس ترتيب الزيارة.';
+    : 'رابط واحد يكفي المسار كله بنفس ترتيب الزيارة، وآخر نقطة عودة للمخزن.';
 }
 document.getElementById('google-btn').addEventListener('click', () => {
   renderGoogleLinks();
@@ -1474,7 +1545,8 @@ function maneuverVerb(type) {
 }
 function maneuverInstruction(m, distLeft) {
   if (m.type === 'arrive') {
-    return m.final ? 'وصلت لآخر زيارة ✓' : 'وصلت للزيارة ' + m.visit;
+    if (m.visit === 'return') return 'وصلت للمخزن، انتهت الرحلة';
+    return m.final ? 'وصلت لآخر زيارة' : 'وصلت للزيارة ' + m.visit;
   }
   const when = distLeft <= 30 ? 'دلوقتي ' : 'بعد ' + fmtGuideDist(distLeft) + ' ';
   const where = m.street ? ' ' + streetPhrase(m.street)
@@ -1587,7 +1659,8 @@ function updateGuide(progress) {
   const distLeft = Math.max(0, m.distAlong - progress);
   const main = maneuverInstruction(m, distLeft);
   const cur = guideCurrentStreet(progress);
-  const sub = m.type === 'arrive' ? 'تم التسليم؟ دوس «تم التسليم»'
+  const sub = m.type === 'arrive'
+    ? (m.visit === 'return' ? 'وصلت للمخزن' : 'تم التسليم؟ دوس «تم التسليم»')
     : cur ? 'امشي في ' + (streetPhrase(cur).replace(/^في /, '')) +
             ' لمدة ' + fmtGuideDist(distLeft)
           : 'كمّل على الطريق الحالي لمدة ' + fmtGuideDist(distLeft);
@@ -1618,8 +1691,9 @@ function resetGuide(legs, visits) {
   updateGuide(0);
 }
 function speakGuideArrival(visit, final) {
-  speakGuide(final ? 'وصلت لآخر زيارة، تم التوصيل'
-                   : 'وصلت للزيارة ' + visit);
+  speakGuide(visit === 'return' ? 'وصلت للمخزن، انتهت الرحلة'
+    : final ? 'وصلت لآخر زيارة، تم التوصيل'
+    : 'وصلت للزيارة ' + visit);
 }
 function syncGuideVoiceBtns() {
   ['nav-voice', 'nav3d-voice'].forEach((id) => {
@@ -1888,15 +1962,21 @@ function drawNavRoute(proj) {
 function updateNavBar(distToNext, distLeft) {
   const stopIdx = nav.targets[nav.next];
   const name = stopIdx != null
-    ? (AlexRoute.edgeName(graph, stops[stopIdx].snap.edge) || 'نقطة على الخريطة') : '';
+    ? (AlexRoute.edgeName(graph, stopAt(stopIdx).snap.edge) || 'نقطة على الخريطة') : '';
   document.getElementById('nav-next').textContent =
-    stopIdx != null ? `الزيارة ${visitRank[stopIdx]} — ${name}` : 'تم التوصيل ✓';
+    stopIdx == null ? 'انتهت الرحلة — وصلت للمخزن'
+    : isReturnIdx(stopIdx) ? `عودة للمخزن — ${name}`
+    : `الزيارة ${visitRank[stopIdx]} — ${name}`;
   document.getElementById('nav-remaining').textContent = stopIdx != null
     ? `باقي ${fmtDistance(distToNext)} للمحطة · ${fmtDistance(distLeft)} للإجمالي`
-    : 'كل المحطات اتسلمت.';
+    : 'كل الأوردرات اتسلمت ورجعت للمخزن.';
+  const deliveredText = stopIdx != null && isReturnIdx(stopIdx) ? 'وصلت المخزن' : 'تم التسليم';
+  document.getElementById('nav-delivered').textContent = deliveredText;
+  document.getElementById('nav3d-delivered').textContent = deliveredText;
   updateNav3dBar(distToNext, distLeft);
 }
 function markDelivered(stopIdx) {
+  if (stopIdx === 0 || isReturnIdx(stopIdx)) return; // warehouse/return: no checkmark
   const stop = stops[stopIdx];
   stop.marker.setIcon(L.divIcon({ className: '',
     html: '<div class="stop-marker done"><span>✓</span></div>',
@@ -1904,7 +1984,7 @@ function markDelivered(stopIdx) {
 }
 function advanceNav() {
   const deliveredVisit = nav.next < nav.targets.length
-    ? visitRank[nav.targets[nav.next]] : null;
+    ? destLabel(nav.targets[nav.next]) : null;
   if (nav.next < nav.targets.length) markDelivered(nav.targets[nav.next]);
   nav.next += 1;
   if (deliveredVisit != null) {
@@ -1916,20 +1996,20 @@ function advanceNav() {
     updateGuide(guide.maneuvers.length
       ? guide.maneuvers[guide.maneuvers.length - 1].distAlong : 0);
     updateNavBar(0, 0);
-    statusEl.textContent = 'تم التوصيل ✓';
+    statusEl.textContent = 'انتهت الرحلة — وصلت للمخزن.';
     setTimeout(stopNav, 4000);
   } else if (lastFix) navProgress(lastFix.lat, lastFix.lon, true);
 }
 function reroute(lat, lon) {
   const left = navTargetsLeft();
   if (!left.length) return;
-  const pts = [{ lon, lat }, ...left.map((i) => ({ lon: stops[i].lon, lat: stops[i].lat }))];
+  const pts = [{ lon, lat }, ...left.map((i) => ({ lon: stopAt(i).lon, lat: stopAt(i).lat }))];
   const result = AlexRoute.routeStops(graph, pts, { cost: 'distance', reorder: false });
   if (!result) return;
   nav.geom = result.geometry;
   nav.cum = routeCumulative(nav.geom);
   resetGuide(result.legs,
-    result.legs.map((_, k) => visitRank[nav.targets[nav.next + k]]));
+    result.legs.map((_, k) => destLabel(nav.targets[nav.next + k])));
   nav.lastReroute = Date.now();
   nav.offCount = 0;
   if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
@@ -1938,7 +2018,7 @@ function reroute(lat, lon) {
 }
 function navProgress(lat, lon, force) {
   if (!nav.active || nav.next >= nav.targets.length) return;
-  const target = stops[nav.targets[nav.next]];
+  const target = stopAt(nav.targets[nav.next]);
   const distToTarget = haversineM(lat, lon, target.snap.lat, target.snap.lon);
   if (distToTarget <= 40) { advanceNav(); return; }
   const proj = projectOnRouteProgressive(nav.geom, nav.cum, lat, lon, guide.lastAlong);
@@ -2095,9 +2175,11 @@ function refreshNav3dMarkers() {
   nav3d.markers = [];
   nav.targets.forEach((stopIdx, pos) => {
     const el = document.createElement('div');
-    el.className = 'nav3d-visit' + (pos < nav.next ? ' done' : pos === nav.next ? ' next' : '');
-    el.textContent = pos < nav.next ? '✓' : String(visitRank[stopIdx]);
-    const st = stops[stopIdx];
+    el.className = 'nav3d-visit' + (isReturnIdx(stopIdx) ? ' return'
+      : pos < nav.next ? ' done' : pos === nav.next ? ' next' : '');
+    el.textContent = isReturnIdx(stopIdx) ? '⌂'
+      : pos < nav.next ? '✓' : String(visitRank[stopIdx]);
+    const st = stopAt(stopIdx);
     nav3d.markers.push(new maplibregl.Marker({ element: el, anchor: 'center' })
       .setLngLat([st.snap.lon, st.snap.lat]).addTo(nav3d.map));
   });
@@ -2106,17 +2188,19 @@ function updateNav3dBar(distToNext, distLeft) {
   if (!nav3d.active) return;
   const stopIdx = nav.targets[nav.next];
   const name = stopIdx != null
-    ? (AlexRoute.edgeName(graph, stops[stopIdx].snap.edge) || 'نقطة على الخريطة') : '';
+    ? (AlexRoute.edgeName(graph, stopAt(stopIdx).snap.edge) || 'نقطة على الخريطة') : '';
   document.getElementById('nav3d-next').innerHTML = '';
   const title = document.createElement('span');
-  title.textContent = stopIdx != null ? `الزيارة ${visitRank[stopIdx]} — ${name}` : 'تم التوصيل ✓';
+  title.textContent = stopIdx == null ? 'انتهت الرحلة — وصلت للمخزن'
+    : isReturnIdx(stopIdx) ? `عودة للمخزن — ${name}`
+    : `الزيارة ${visitRank[stopIdx]} — ${name}`;
   const sub = document.createElement('small');
-  sub.textContent = stopIdx != null ? `باقي ${fmtDistance(distToNext)} للمحطة` : 'كل المحطات اتسلمت.';
+  sub.textContent = stopIdx != null ? `باقي ${fmtDistance(distToNext)} للمحطة` : 'كل الأوردرات اتسلمت ورجعت للمخزن.';
   document.getElementById('nav3d-next').append(title, sub);
   document.getElementById('nav3d-distance').textContent = stopIdx != null
-    ? fmtDistance(distLeft) : '✓';
+    ? fmtDistance(distLeft) : '⌂';
   document.getElementById('nav3d-sub').textContent = stopIdx != null
-    ? 'المسافة المتبقية للإجمالي' : 'كل المحطات اتسلمت.';
+    ? 'المسافة المتبقية للإجمالي' : 'كل الأوردرات اتسلمت ورجعت للمخزن.';
 }
 function updateNav3dFix(lat, lon) {
   if (!nav3d.active || !nav3d.map) return;
@@ -2210,11 +2294,11 @@ async function startNav() {
   enableCompass(); // from this tap: iOS compass permission if needed
   if (!startWatch()) return;
   nav.active = true;
-  nav.targets = [...lastResult.order];
+  nav.targets = lastResult.order.slice(1); // warehouse start is not a delivery target
   nav.next = 0;
   nav.geom = lastResult.geometry;
   nav.cum = routeCumulative(nav.geom);
-  resetGuide(lastResult.legs, lastResult.legs.map((_, k) => k + 2));
+  resetGuide(lastResult.legs, lastResult.legs.map(({ toStop }) => destLabel(toStop)));
   syncGuideVoiceBtns();
   nav.offCount = 0; nav.lastReroute = 0;
   headingUp = true;
@@ -2371,7 +2455,7 @@ loadGraph().catch(err => {
 
   var prevCount = 0;
   function syncCount() {
-    var n = stopsEl.children.length;
+    var n = stopsEl.querySelectorAll('li:not(.auto-return)').length;
     document.getElementById('panel-toggle-count').textContent = String(n);
     document.getElementById('panel-count').textContent = String(n);
     prevCount = n;
@@ -2393,9 +2477,9 @@ loadGraph().catch(err => {
       var pill = document.createElement('span');
       pill.className = 'leg-pill';
       var from = document.createElement('span');
-      from.className = 'n'; from.textContent = String(i + 1);
+      from.className = 'n'; from.textContent = legs[i].dataset.from || String(i + 1);
       var to = document.createElement('span');
-      to.className = 'n'; to.textContent = String(i + 2);
+      to.className = 'n'; to.textContent = legs[i].dataset.to || String(i + 2);
       var d = document.createElement('span');
       d.className = 'd';
       d.textContent = text.indexOf(':') >= 0 ? text.split(':').slice(1).join(':').trim() : text;
@@ -2422,8 +2506,8 @@ loadGraph().catch(err => {
     chips.google.disabled = !has;
     document.getElementById('fab-3d').classList.toggle('ready', has);
     if (has) {
-      var visits = document.getElementById('visit-order').children.length;
-      document.getElementById('summary-visits').textContent = visits + ' زيارات';
+      var visits = Math.max(0, document.getElementById('visit-order').children.length - 2);
+      document.getElementById('summary-visits').textContent = visits + ' أوردرات + عودة للمخزن';
       buildLegStrip();
       bigTotals();
       setTab('result');
