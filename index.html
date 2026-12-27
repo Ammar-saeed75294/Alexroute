@@ -145,6 +145,9 @@ body[data-tab="google"] #tab-stops,body[data-tab="google"] #result{display:none!
 .check{display:flex;gap:9px;align-items:center;font-size:14.5px;font-weight:700;min-height:44px}
 .check input{width:20px;height:20px;accent-color:var(--brand)}
 .actions{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.history-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.history-actions button{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface,#fff);font:inherit;font-weight:700;cursor:pointer}
+.history-actions button:disabled{opacity:.4;cursor:not-allowed}
 .actions button,.result-actions button{min-height:48px;border-radius:999px;
   border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:800}
 .actions .primary{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -472,6 +475,10 @@ body.nav-on #topbar,body.nav-on #panel,body.nav-on #status,body.nav-on .fab-stac
           <input type="checkbox" id="reorder">
           أفضل ترتيب للمحطات
         </label>
+        <div class="history-actions">
+          <button type="button" id="undo" disabled>↩ تراجع</button>
+          <button type="button" id="redo" disabled>↪ إعادة</button>
+        </div>
         <div class="actions">
           <button type="button" id="calc" class="primary" disabled>احسب المسار</button>
           <button type="button" id="clear">مسح الكل</button>
@@ -1077,6 +1084,45 @@ let graph = null;
 // network's fixed speeds cannot claim. Time stays as an estimate.
 const costType = 'distance';
 const stops = []; // {lon, lat, snap, marker}
+// Undo/redo for planning edits only (add/delete/reorder/clear stops).
+// Snapshots are stop coordinates; markers/snaps are rebuilt on restore.
+const undoStack = [], redoStack = [];
+const HISTORY_CAP = 50;
+function stopsSnapshot() { return stops.map(s => ({ lon: s.lon, lat: s.lat })); }
+function updateHistoryButtons() {
+  const u = document.getElementById('undo'), r = document.getElementById('redo');
+  if (u) u.disabled = undoStack.length === 0;
+  if (r) r.disabled = redoStack.length === 0;
+}
+function recordHistory() {
+  undoStack.push(stopsSnapshot());
+  if (undoStack.length > HISTORY_CAP) undoStack.shift();
+  redoStack.length = 0;
+  updateHistoryButtons();
+}
+function restoreStops(snapshot) {
+  stops.forEach(s => map.removeLayer(s.marker));
+  stops.length = 0;
+  snapshot.forEach(pt => {
+    const snap = AlexRoute.snap(graph, pt.lon, pt.lat);
+    if (!snap) return;
+    const marker = L.marker([snap.lat, snap.lon]).addTo(map);
+    stops.push({ lon: pt.lon, lat: pt.lat, snap, marker });
+  });
+  invalidateResult(); // stale route/report/Google links cleared
+  renderStops();
+  updateHistoryButtons();
+}
+function undoEdit() {
+  if (!undoStack.length) return;
+  redoStack.push(stopsSnapshot());
+  restoreStops(undoStack.pop());
+}
+function redoEdit() {
+  if (!redoStack.length) return;
+  undoStack.push(stopsSnapshot());
+  restoreStops(redoStack.pop());
+}
 let routeLine = null;
 let lastResult = null;
 let visitRank = null; // order stop index -> visit number after analysis
@@ -1184,12 +1230,15 @@ function renderStops() {
       return b;
     };
     if (i > 0) li.append(mkBtn('↑', 'نقل المحطة لأعلى', () => {
+      recordHistory();
       [stops[i - 1], stops[i]] = [stops[i], stops[i - 1]]; invalidateResult(); renderStops();
     }));
     if (i < stops.length - 1) li.append(mkBtn('↓', 'نقل المحطة لأسفل', () => {
+      recordHistory();
       [stops[i + 1], stops[i]] = [stops[i], stops[i + 1]]; invalidateResult(); renderStops();
     }));
     li.append(mkBtn('✕', 'حذف المحطة', () => {
+      recordHistory();
       map.removeLayer(stop.marker);
       stops.splice(i, 1);
       invalidateResult(); renderStops();
@@ -1238,6 +1287,7 @@ function addStopAt(latlng) {
     statusEl.textContent = 'النقطة دي بعيدة عن شبكة الطرق، جرّب نقطة أقرب لطريق.';
     return;
   }
+  recordHistory();
   const marker = L.marker([snap.lat, snap.lon]).addTo(map);
   stops.push({ lon: latlng.lng, lat: latlng.lat, snap, marker });
   invalidateResult();
@@ -1273,7 +1323,20 @@ map.on('click', (e) => {
 
 
 document.getElementById('reorder').addEventListener('change', invalidateResult);
+document.getElementById('undo').addEventListener('click', undoEdit);
+document.getElementById('redo').addEventListener('click', redoEdit);
+document.addEventListener('keydown', (e) => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  const k = e.key.toLowerCase();
+  if (k === 'z' && !e.shiftKey) { e.preventDefault(); undoEdit(); }
+  else if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); redoEdit(); }
+});
+updateHistoryButtons();
 document.getElementById('clear').addEventListener('click', () => {
+  if (!stops.length) return;
+  recordHistory();
   stops.forEach(s => map.removeLayer(s.marker));
   stops.length = 0;
   invalidateResult();
