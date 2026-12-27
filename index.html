@@ -1427,11 +1427,13 @@ function renderGoogleLinks() {
   for (let i = 0; i < pts.length - 1; i += 4) chunks.push([i, Math.min(i + 5, pts.length)]);
   chunks.forEach(([from, to], ci) => {
     const chunk = pts.slice(from, to);
-    const params = new URLSearchParams({
-      api: '1', origin: chunk[0], destination: chunk[chunk.length - 1],
-      travelmode: 'driving'
-    });
-    if (chunk.length > 2) params.set('waypoints', chunk.slice(1, -1).join('|'));
+    // Build the URL by hand: URLSearchParams percent-encodes the commas
+    // in coordinates (%2C), which some Google Maps app versions reject.
+    let href = 'https://www.google.com/maps/dir/?api=1'
+      + '&origin=' + chunk[0]
+      + '&destination=' + chunk[chunk.length - 1]
+      + '&travelmode=driving';
+    if (chunk.length > 2) href += '&waypoints=' + chunk.slice(1, -1).join('%7C');
     // Distance/time of this part from our own analysis legs.
     let d = 0, t = 0;
     for (let k = from; k < to - 1; k++) {
@@ -1440,8 +1442,14 @@ function renderGoogleLinks() {
     }
     const li = document.createElement('li');
     const a = document.createElement('a');
-    a.href = 'https://www.google.com/maps/dir/?' + params.toString();
-    a.target = '_blank'; a.rel = 'noopener';
+    a.href = href;
+    // Inside the installed iPhone app (standalone PWA), target=_blank
+    // external links silently do nothing. Same-window navigation lets
+    // iOS hand the link to the Google Maps app (or Safari if absent),
+    // and returning to إنجزني keeps the calculated route.
+    const standalone = window.navigator.standalone === true
+      || window.matchMedia('(display-mode: standalone)').matches;
+    if (!standalone) { a.target = '_blank'; a.rel = 'noopener'; }
     const label = document.createElement('span');
     label.textContent = `رابط ${ci + 1}: من ${posLabel(lastResult.order[from])} إلى ${posLabel(lastResult.order[to - 1])}`;
     const meta = document.createElement('small');
