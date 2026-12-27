@@ -4,225 +4,449 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>انجزني ⚡</title>
-<meta name="theme-color" content="#121418">
-<meta name="description" content="انجزني: رتّب محطات التوصيل في إسكندرية واحسب أقصر مسافة بينها بترتيب الزيارة.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+<meta name="theme-color" content="#e8ebe6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAFvklEQVR4nO3d23XbVhBG4aGWS3DasDuxO7DfUlTepA6kTqQ2kh7shwQMSOJygHOb88/+HhORghc3R0OIhC7mwJcf3371Pgbk+3h5u/Q+hi4HQMAx9Ai82Tck4thaxV31mxAxltSMu8odEzJS1Aj7qfQdEjNS1Wil2DOEkJGj1LQuMqGJGblKNZT1rCBk1JAzrU9PaGJGLTltnQqamFHb2cYOB03MaOVMa4eCJma0drS55KCJGb0caS8paGJGb6kN7gZNzPAipcXiv/oGetoMmukMb/aaXA2amOHVVpusHJCyGDTTGd6tNfoQNDFjFEutsnJAyk3QTGeM5r5ZJjSkEDSkXINm3cCo5u0yoSGFoCHlyYx1A+ObGmZCQwpBQwpBQ8qF/RlKmNCQQtCQQtCQQtCQ8qn3AcC/f/74a/X/ff77z4ZHso+gsWgr4rWv8xA3KwcepMZc6nYlETRu5EbZO2qCxlWpGHtGTdAws/IR9oqaoFEtvh5REzSkEDSkEHRwtdeC1msHQUMKQUMKQUMKQUMKQUMKQUMKQQdX+y2frd9SStCQQtCQQtCothb0+AQLQcPMysfX6+NYBI2rUhH2/GwhQeNGboy9PyhL0HhwNsreMZtxGQOY2fvzq5mZff35/frf5nFyXQ4M6f359Sbqibdot3A53eCm6XxvKewRMKGxaB76SHHzojCwtel89us8IGhIIeigjkxdVg6gE4LGppGmsxlBhzTSi7yjCBqrRpvOZgQdjvJ0NiNoiCHoQFRP1c0RNKTwXo4dW1NtpCkWYTqbEfSqlACW3keMvlg5Fhw9E+D9zEGU6WxG0A/Oxuk96igIeiY3So9RR5rOZgQNMQT9n1LT1dOUjjadzQgaYghaVMTpbEbQEEPQgqJOZzOChhiCDkxtOpsR9FWpB3d+Pz1O4Xk6bdgDQVf2/vzqMjLF6WxG0DdyH+St6dwiao9PnNYI+s7ZqFNuR3D1cfXRFTmnvlJuW/pHfuRTdXNMaFvec7/+/L77wC99jeIFEEcSfkIvhVzqvlLlTkym8/+Y0HdyzkqkTPW174kyQk/omrtuq2nNdL4VdkLXnoqtngjTT4UIsaYIO6Fbnok48+QpvctHCT7khG69s57dq1vv8grCTejUSGoFkbvzHr3wzdqfalNF0AtqB3DmGHjxlybUyuHl9NjeSpAT85mvVxIq6BQtp1vN939EjTpM0B5WjZTvWfL91BGjDhG09wc28lmJ0kIEncJDUDU+7eL9yVyafNDRHtDopIPufc4Z7UkHnYKYtcgGzaoRk2TQrBpxSQadgpg1yQWtsmrUuPBNBHJBp4j2IEciFbTXX2+fVfLCN1HIBK2yatyreeEbRTJBpxj1QT563KP+O0uQ+EuyqtN5bopU5U811zL8J1Y454y54YOeMLlgJrRDEy3MnE/ovXViLeL57Qg9FpdBn7l60NJ9EHM8roLOPVtBwHCzQ5c49Rbh9B22uQi6ZIhEHVv3oGsESNRxdQ8aKKlr0DUnKVM6JiY0pHQLmj9EiRqY0JBC0JBC0JBC0JBC0JBC0JBC0JDSLegWb/Xk7aTxMKEhpWvQNSco0zkmJjSkdA+6xiRlOsfVPWizsgESc2xPHy9vl94HYVYmRGKO7ePl7eLq2nYp12/buh3gKuhJatiEjHsug54QLI56Mvt39+h9IECOqWEXZzmAUggaUq5Bs3ZgVPN2mdCQQtCQchM0awdGc98sExpSHoJmSmMUS60uTmiihndrjbJyQMpq0ExpeLXV5uaEJmp4s9ckKwek7AbNlIYXKS0mTWiiRm+pDSavHESNXo60d2iHJmq0drS5wy8KiRqtnGnt1FkOokZtZxs7fdqOqFFLTltFovzy49uvEveD2EoMySK/WGFaI1ephoqHyLTGEaWHYfFffTOtkapGK1XjY1pjSc2h12yaEndsrX5yd1kPiDuGHuuni32XwDV4eP30G4TVQNKBGsVzAAAAAElFTkSuQmCC">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="انجزني">
+<meta name="description" content="انجزني: رتّب محطات التوصيل في إسكندرية واحسب أقصر مسافة بينها بترتيب الزيارة.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
+/* انجزني ⚡ map-1 «خرائط هادية»: Apple Maps / Citymapper calm map.
+   Full-bleed muted map is the hero; floating translucent search pill +
+   chip row; bottom sheet with 3 detents (peek 18 / medium 45 / large 80);
+   circular floating buttons; one orange accent; no glow, no gradients. */
 :root{
-  --ink:#1c1e21; --muted:#65676b; --line:#e4e6eb; --bg:#f0f2f5;
-  --card:#fff; --brand:#f76707; --brand-dark:#e8590c; --blue:#1a73e8; --green:#2b8a3e;
-  --radius:12px; --shadow:0 1px 4px rgba(0,0,0,.18);
+  --ink:#26292e; --muted:#6d7278; --line:rgba(38,41,46,.10);
+  --bg:#e8ebe6; --sheet:rgba(246,247,244,.94); --card:#fbfbfa;
+  --brand:#e8590c; --brand-dark:#c74e08; --orange:#e8590c;
+  --radius:14px; --sheet-h:18dvh;
+  --shadow:0 6px 24px rgba(38,41,46,.14),0 1px 4px rgba(38,41,46,.08);
+  --blur:saturate(1.4) blur(14px);
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;color:var(--ink);background:var(--bg);
   font-family:"Cairo","Segoe UI",Tahoma,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-#map{position:fixed;inset:0;background:#e9ecef}
-button{font-family:inherit;cursor:pointer}
+#map{position:fixed;inset:0;background:#e9ece7}
+.leaflet-tile-pane{filter:saturate(.82)}
+button{font-family:inherit;cursor:pointer;color:inherit}
+button:active{transform:scale(.98)}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+[hidden]{display:none!important}
 
-/* Search */
-#searchbar{position:fixed;z-index:1100;top:12px;inset-inline:12px;max-width:520px;margin-inline:auto;
-  background:#fff;border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow);
-  display:flex;align-items:center;gap:8px;padding:0 16px;min-height:50px}
-@media(min-width:820px){#searchbar{inset-inline-start:412px;inset-inline-end:16px;margin:0}}
-.search-icon{font-size:20px;color:var(--muted)}
+/* --- Floating search pill + chip row (map stays visible behind) --- */
+#topbar{position:fixed;z-index:1100;top:calc(10px + env(safe-area-inset-top));
+  inset-inline:12px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#topbar>*{pointer-events:auto}
+.search-row{display:flex;align-items:center;gap:8px}
+.brand{flex:0 0 auto;display:flex;align-items:center;gap:5px;height:48px;padding:0 14px;
+  background:var(--sheet);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border-radius:999px;box-shadow:var(--shadow)}
+.brand-mark{color:var(--brand);font-size:17px}
+h1{font-size:16px;font-weight:800;margin:0;letter-spacing:-.01em}
+#searchbar{position:relative;flex:1 1 auto;display:flex;align-items:center;gap:8px;
+  height:48px;padding:0 16px;background:var(--sheet);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border-radius:999px;box-shadow:var(--shadow)}
+.search-icon{font-size:17px;color:var(--muted)}
 #search{flex:1;border:0;outline:0;font-size:16px;background:transparent;color:var(--ink);min-width:0}
-#search-results{position:absolute;top:calc(100% + 6px);inset-inline:0;margin:0;padding:6px;list-style:none;
-  background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
-  max-height:45dvh;overflow-y:auto}
+.search-kbd{font-size:11px;color:var(--muted);border:1px solid var(--line);
+  border-radius:4px;padding:0 5px;line-height:16px}
+#search-results{position:absolute;top:calc(100% + 8px);inset-inline:0;margin:0;padding:6px;list-style:none;
+  background:var(--sheet);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border-radius:18px;box-shadow:var(--shadow);max-height:45dvh;overflow-y:auto;z-index:1120}
 #search-results li button{width:100%;text-align:start;border:0;background:transparent;
-  padding:11px 10px;font-size:15px;border-radius:8px;color:var(--ink)}
-#search-results li button:hover{background:#f1f3f5}
+  padding:11px 12px;font-size:15px;border-radius:12px;min-height:44px}
+#search-results li button:hover{background:rgba(38,41,46,.06)}
 
-/* Locate */
-#locate{position:fixed;z-index:1100;inset-inline-end:14px;bottom:calc(56dvh + 14px);
-  width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;
-  box-shadow:var(--shadow);font-size:22px;color:var(--blue)}
-#locate.following{color:#fff;background:var(--blue);border-color:var(--blue)}
-@media(min-width:820px){#locate{bottom:28px}}
+.chip-row{display:flex;gap:8px}
+.chip{display:flex;align-items:center;gap:7px;min-height:42px;padding:0 16px;border:0;
+  border-radius:999px;background:var(--sheet);backdrop-filter:var(--blur);
+  -webkit-backdrop-filter:var(--blur);box-shadow:var(--shadow);
+  font-size:14px;font-weight:800;color:var(--ink)}
+.chip[aria-selected="true"]{background:var(--ink);color:#f6f7f4}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.count-badge{min-width:22px;height:22px;padding:0 6px;border-radius:999px;
+  background:rgba(232,89,12,.14);color:var(--brand-dark);font-size:12.5px;font-weight:800;
+  display:inline-grid;place-items:center}
+.chip[aria-selected="true"] .count-badge{background:var(--brand);color:#fff}
 
-/* Panel */
-#panel{position:fixed;z-index:1000;inset-inline:0;bottom:0;max-height:56dvh;overflow-y:auto;
-  background:#fff;border-top:1px solid var(--line);border-radius:16px 16px 0 0;
-  padding:10px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgba(0,0,0,.12)}
-@media(min-width:820px){#panel{inset-inline:auto;inset-inline-start:16px;bottom:16px;top:16px;
-  width:380px;max-height:none;border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow)}}
-.panel-grab{width:40px;height:4px;border-radius:99px;background:#ced4da;margin:2px auto 10px}
-@media(min-width:820px){.panel-grab{display:none}}
-.brand{display:flex;align-items:center;gap:6px}
-.brand-mark{color:var(--brand);font-size:22px}
-h1{font-size:22px;font-weight:800;margin:0;color:var(--brand-dark)}
-#status{margin:2px 0 0;color:var(--muted);font-size:13px}
-#empty{color:var(--muted);font-size:14px;margin:14px 0}
-#stops{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}
-#stops li{display:flex;align-items:center;gap:10px;background:#fff;
-  border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px}
-.badge{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:#343a40;color:#fff;
-  display:grid;place-items:center;font-weight:700;font-size:14px}
+/* --- Circular floating buttons --- */
+.fab-stack{position:fixed;z-index:1100;inset-inline-end:12px;
+  bottom:calc(var(--sheet-h) + 14px);display:flex;flex-direction:column;gap:10px;
+  transition:bottom .35s cubic-bezier(.32,.72,.24,1)}
+.fab{width:48px;height:48px;border-radius:50%;border:0;display:grid;place-items:center;
+  background:var(--sheet);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  box-shadow:var(--shadow);font-size:18px;font-weight:800;color:var(--ink)}
+.fab svg{width:21px;height:21px}
+#locate.following{background:var(--brand);color:#fff}
+#fab-3d{font-size:14px}
+#fab-3d.ready{color:var(--brand-dark)}
+
+/* Status: one quiet pill above the sheet */
+#status{position:fixed;z-index:1090;bottom:calc(var(--sheet-h) + 14px);left:50%;
+  transform:translateX(-50%);max-width:min(440px,calc(100vw - 150px));margin:0;
+  padding:7px 16px;text-align:center;background:var(--sheet);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border-radius:999px;box-shadow:var(--shadow);color:var(--muted);
+  font-size:12.5px;line-height:1.5;pointer-events:none;
+  transition:bottom .35s cubic-bezier(.32,.72,.24,1)}
+
+/* --- Bottom sheet: peek 18 / medium 45 / large 80, map live behind --- */
+#panel{position:fixed;z-index:1100;inset-inline:0;bottom:0;height:var(--sheet-h);
+  display:flex;flex-direction:column;background:var(--sheet);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border-radius:24px 24px 0 0;box-shadow:0 -6px 28px rgba(38,41,46,.16);
+  padding:6px 16px calc(14px + env(safe-area-inset-bottom));
+  transition:height .35s cubic-bezier(.32,.72,.24,1)}
+#panel.dragging{transition:none}
+.panel-grab{flex:0 0 auto;width:44px;height:5px;border-radius:99px;background:rgba(38,41,46,.22);
+  margin:2px auto 8px;cursor:grab;touch-action:none}
+#panel header{flex:0 0 auto;touch-action:none;cursor:grab}
+.panel-head{display:flex;align-items:center;gap:8px;min-height:32px}
+.panel-title{font-size:17px;font-weight:800;margin:0}
+#panel-count{background:rgba(232,89,12,.14);color:var(--brand-dark)}
+#panel-close{margin-inline-start:auto;width:36px;height:36px;border:0;border-radius:50%;
+  background:rgba(38,41,46,.06);color:var(--muted);font-size:14px}
+body[data-tab="result"] .panel-head,body[data-tab="google"] .panel-head{display:none}
+#calc-peek{display:none;width:100%;min-height:48px;margin-top:10px;border:0;border-radius:999px;
+  background:var(--brand);color:#fff;font-size:16px;font-weight:800}
+#calc-peek:disabled{opacity:.4;cursor:not-allowed}
+body[data-tab="stops"] #panel[data-sheet="peek"] #calc-peek,
+body[data-tab="stops"] #panel[data-sheet="mini"] #calc-peek{display:block}
+.sheet-scroll{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;min-height:0;
+  padding-top:6px;scrollbar-width:thin}
+#panel[data-sheet="peek"] .sheet-scroll,#panel[data-sheet="mini"] .sheet-scroll{overflow:hidden}
+#panel[data-sheet="peek"] #totals .small,#panel[data-sheet="mini"] #totals .small,
+#panel[data-sheet="peek"] #tab-google .note,#panel[data-sheet="mini"] #tab-google .note{display:none}
+#panel[data-sheet="peek"] #start-nav,#panel[data-sheet="mini"] #start-nav{min-height:48px;margin-top:8px}
+body[data-tab="stops"] #result,body[data-tab="stops"] #tab-google,
+body[data-tab="result"] #tab-stops,body[data-tab="result"] #tab-google,
+body[data-tab="google"] #tab-stops,body[data-tab="google"] #result{display:none!important}
+
+/* Stops: white rounded cards over the muted map */
+#empty{color:var(--muted);font-size:14px;margin:10px 2px 4px;line-height:1.7}
+#stops{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+#stops li{display:flex;align-items:center;gap:10px;background:var(--card);
+  border:1px solid var(--line);border-radius:16px;padding:9px 12px}
+.badge{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:#3a3f46;color:#fff;
+  display:grid;place-items:center;font-weight:800;font-size:13px}
 .badge.visit{background:var(--brand)}
-.stop-name{flex:1;font-size:14px;line-height:1.45}
-.stop-name small{display:block;color:var(--muted)}
-.stop-btn{min-width:38px;min-height:38px;border:1px solid var(--line);border-radius:8px;
-  background:#fff;color:var(--ink);font-size:15px}
+.stop-name{flex:1;font-size:14.5px;font-weight:700;line-height:1.4;min-width:0}
+.stop-name small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+.stop-btn{min-width:38px;min-height:38px;border:1px solid var(--line);border-radius:12px;
+  background:var(--card);font-size:14px}
 .controls{display:grid;gap:12px;margin-top:12px}
-.check{display:flex;gap:8px;align-items:center;font-size:14px}
+.check{display:flex;gap:9px;align-items:center;font-size:14.5px;font-weight:700;min-height:44px}
 .check input{width:20px;height:20px;accent-color:var(--brand)}
 .actions{display:grid;grid-template-columns:2fr 1fr;gap:8px}
-.actions button,.result-actions button{min-height:48px;border-radius:var(--radius);
-  border:1px solid var(--line);background:#fff;color:var(--ink);font-size:15px;font-weight:600}
+.actions button,.result-actions button{min-height:48px;border-radius:999px;
+  border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:800}
 .actions .primary{background:var(--brand);border-color:var(--brand);color:#fff}
-.actions .primary:disabled{opacity:.45;cursor:not-allowed}
-#result{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
-#totals{margin:0 0 8px;font-size:18px;font-weight:800}
-#legs{margin:0;padding-inline-start:20px;font-size:14px;line-height:1.8;color:var(--muted)}
-#result h3{margin:14px 0 4px;font-size:14px;font-weight:700}
-#streets{margin:0;font-size:14px;line-height:1.8;color:var(--muted)}
-#visit-order{margin:0;padding-inline-start:22px;font-size:15px;line-height:1.9;font-weight:600}
-.result-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-.result-actions .primary{background:var(--brand);border-color:var(--brand);color:#fff}
-#start-nav{width:100%;min-height:54px;margin-top:14px;border:0;border-radius:var(--radius);
-  background:var(--green);color:#fff;font-size:17px;font-weight:800}
-.note{font-size:13px;color:var(--muted);line-height:1.6}
+.actions .primary:disabled{opacity:.4;cursor:not-allowed}
+
+/* Result: big distance first, Citymapper chained leg strip */
+.summary-head{display:flex;align-items:center;gap:8px}
+.summary-label{font-size:13px;font-weight:800;color:var(--muted)}
+#summary-visits{margin-inline-start:auto;font-size:12.5px;font-weight:800;color:var(--brand-dark);
+  background:rgba(232,89,12,.13);border-radius:999px;padding:3px 11px}
+#totals{margin:4px 0 0;font-size:15px;font-weight:700;color:var(--muted);line-height:1.45}
+#totals .big{display:block;font-size:34px;font-weight:900;color:var(--ink);line-height:1.15;letter-spacing:-.01em}
+#start-nav{width:100%;min-height:52px;margin-top:12px;border:0;border-radius:999px;
+  background:var(--brand);color:#fff;font-size:17px;font-weight:800}
+.leg-strip{display:flex;align-items:center;gap:0;margin:14px 0 2px;padding:2px;
+  overflow-x:auto;scrollbar-width:none}
+.leg-strip::-webkit-scrollbar{display:none}
+.leg-pill{flex:0 0 auto;display:flex;align-items:center;gap:7px;background:var(--card);
+  border:1px solid var(--line);border-radius:999px;padding:7px 13px;
+  font-size:13.5px;font-weight:800;white-space:nowrap}
+.leg-pill .n{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;
+  background:var(--brand);color:#fff;font-size:12px}
+.leg-pill .d{color:var(--muted);font-weight:700}
+.leg-link{flex:0 0 18px;height:2px;background:rgba(38,41,46,.25);border-radius:2px}
+.result-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.result-actions .primary{border-color:var(--brand);color:var(--brand-dark)}
+#result details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+#result summary{cursor:pointer;font-size:14px;font-weight:800;color:var(--muted);padding:6px 0;min-height:36px}
+#result h3,#tab-google h3{margin:14px 0 6px;font-size:14px;font-weight:800}
+#legs{margin:0;padding-inline-start:18px;font-size:14px;line-height:1.9;color:var(--muted)}
+#streets{margin:0;font-size:14px;line-height:1.9;color:var(--muted)}
+#visit-order{margin:0;padding-inline-start:20px;font-size:15px;line-height:2;font-weight:700}
+.note{font-size:13px;color:var(--muted);line-height:1.7;margin:4px 0 10px}
 #google-links{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 #google-links a{display:flex;justify-content:space-between;align-items:center;gap:8px;
-  min-height:50px;padding:10px 14px;border-radius:var(--radius);text-decoration:none;
-  background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:15px}
-#google-links a small{color:var(--muted);font-weight:600;white-space:nowrap}
+  min-height:52px;padding:10px 14px;border-radius:16px;text-decoration:none;
+  background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:800;font-size:14.5px}
+#google-links a small{color:var(--muted);font-weight:700;white-space:nowrap}
+.google-title{font-size:17px;font-weight:800;margin:0}
+
+/* Leaflet chrome, quiet and round */
+.leaflet-top.leaflet-left{top:132px;left:12px}
+.leaflet-bar{border:0!important;border-radius:999px!important;box-shadow:var(--shadow)!important;overflow:hidden}
+.leaflet-bar a{width:42px!important;height:42px!important;line-height:42px!important;
+  background:var(--sheet)!important;color:var(--ink)!important;border:0!important}
+.leaflet-control-attribution{background:rgba(246,247,244,.8)!important;font-size:10px!important}
+.leaflet-control-layers{position:fixed!important;bottom:calc(var(--sheet-h) + 178px);
+  inset-inline-end:68px;z-index:1160;background:transparent!important;border:0!important;
+  box-shadow:none!important;margin:0!important}
+.leaflet-control-layers-toggle{display:none!important}
+.leaflet-control-layers-expanded{padding:0!important}
+.leaflet-control-layers-list{background:var(--sheet);backdrop-filter:var(--blur);
+  -webkit-backdrop-filter:var(--blur);border-radius:18px;box-shadow:var(--shadow);
+  padding:12px 16px;font-size:14px;line-height:2.1}
+.leaflet-control-layers-list label{cursor:pointer}
+
+/* Desktop: sheet becomes a floating card; map still dominates */
+@media(min-width:820px){
+  #topbar{inset-inline-start:16px;inset-inline-end:auto;width:min(480px,calc(100vw - 32px))}
+  #panel{inset-inline-start:16px;inset-inline-end:auto;bottom:16px;width:400px;
+    height:auto;max-height:calc(100dvh - 160px);border-radius:24px;padding:8px 18px 18px}
+  body.panel-closed #panel{display:none}
+  #panel[data-sheet="peek"] .sheet-scroll,#panel[data-sheet="mini"] .sheet-scroll{overflow-y:auto}
+  body[data-tab="stops"] #panel[data-sheet="peek"] #calc-peek,
+  body[data-tab="stops"] #panel[data-sheet="mini"] #calc-peek{display:none}
+  .fab-stack{bottom:24px;inset-inline-end:16px}
+  #status{bottom:24px;max-width:440px}
+  .leaflet-control-layers{bottom:196px;inset-inline-end:76px}
+  .leaflet-top.leaflet-left{top:auto;bottom:24px;left:432px}
+}
+@media(max-width:819px){.search-kbd{display:none}}
+@media(prefers-reduced-motion:reduce){
+  #panel,.fab-stack,#status{transition:none}
+  button:active{transform:none}
+}
 
 /* Markers */
 .stop-marker{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);
-  background:var(--brand);color:#fff;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35);
-  display:grid;place-items:center;font-weight:700;font-size:14px}
+  background:var(--brand);color:#fff;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.3);
+  display:grid;place-items:center;font-weight:800;font-size:14px}
 .stop-marker span{transform:rotate(45deg)}
-.stop-marker.done{background:var(--green)}
-.my-dot{width:22px;height:22px;border-radius:50%;background:var(--blue);
-  border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);position:relative}
+.stop-marker.done{background:#3a3f46}
+.my-dot{width:22px;height:22px;border-radius:50%;background:var(--brand);
+  border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.35);position:relative}
 .my-dot .cone{position:absolute;left:50%;top:-14px;width:0;height:0;transform:translateX(-50%);
   border-left:7px solid transparent;border-right:7px solid transparent;
-  border-bottom:14px solid rgba(26,115,232,.55)}
+  border-bottom:14px solid rgba(232,89,12,.55)}
 
-/* Navigation bar */
-#nav-bar{position:fixed;z-index:1200;top:calc(74px + env(safe-area-inset-top));inset-inline:12px;
-  max-width:520px;margin-inline:auto;background:#fff;border:1px solid var(--line);
-  border-radius:16px;box-shadow:var(--shadow);padding:14px 16px}
-@media(min-width:820px){#nav-bar{inset-inline-start:412px;inset-inline-end:16px;margin:0}}
-#nav-next{font-size:19px;font-weight:800;margin:0}
-#nav-remaining{color:var(--muted);font-size:14px;margin:2px 0 12px}
-.nav-actions{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
-.nav-actions button{min-height:48px;border-radius:var(--radius);font-size:15px;font-weight:700}
-#nav-delivered{border:0;background:var(--green);color:#fff}
-#nav-stop{border:1px solid var(--line);background:#fff;color:var(--ink)}
-#nav-bearing{border:1px solid var(--line);background:#fff;color:var(--ink)}
-#nav-bearing[aria-pressed="true"]{background:#fff4e6;border-color:var(--orange);color:#d9480f}
+/* Leaflet fallback navigation bar */
+#nav-bar{position:fixed;z-index:1200;top:calc(12px + env(safe-area-inset-top));
+  inset-inline:12px;background:var(--sheet);backdrop-filter:var(--blur);
+  -webkit-backdrop-filter:var(--blur);border-radius:24px;box-shadow:var(--shadow);padding:14px 16px}
+@media(min-width:820px){#nav-bar{inset-inline-end:auto;width:400px}}
+#nav-next{font-size:17px;font-weight:800;margin:0}
+#nav-remaining{color:var(--muted);font-size:13.5px;margin:2px 0 12px}
+.nav-actions{display:grid;grid-template-columns:2fr 1fr .55fr 1fr;gap:8px}
+.nav-actions button{min-height:48px;border-radius:999px;font-size:14px;font-weight:800;
+  border:1px solid var(--line);background:var(--card)}
+#nav-delivered{border:0;background:var(--brand);color:#fff}
+#nav-bearing[aria-pressed="true"]{background:rgba(232,89,12,.13);border-color:var(--brand);color:var(--brand-dark)}
+#nav-voice{font-size:18px}
+#nav-voice[aria-pressed="true"]{background:rgba(232,89,12,.13);border-color:var(--brand)}
+body.nav-on #topbar,body.nav-on #panel,body.nav-on #status,body.nav-on .fab-stack{visibility:hidden}
 
-/* Leaflet */
-.leaflet-control-layers,.leaflet-bar{border:1px solid var(--line)!important;border-radius:10px!important;
-  box-shadow:var(--shadow)!important}
-.leaflet-control-attribution{background:rgba(255,255,255,.85)!important;font-size:10px!important}
+/* 3D navigation (MapLibre, same basemap) */
+#nav3d{position:fixed;inset:0;z-index:1300;background:#26292e}
+#nav3d-map{position:absolute;inset:0}
+#nav3d .maplibregl-ctrl-attrib{font-size:10px}
+.nav3d-arrow{width:92px;height:64px;border-radius:50%;background:rgba(251,251,250,.94);
+  box-shadow:0 2px 10px rgba(0,0,0,.3);display:grid;place-items:center;pointer-events:none}
+.nav3d-arrow svg{width:46px;height:46px}
+.nav3d-visit{width:34px;height:34px;border-radius:50%;background:#f76707;color:#fff;
+  border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.35);display:grid;place-items:center;
+  font-weight:800;font-size:15px;font-family:inherit}
+.nav3d-visit.next{width:44px;height:44px;font-size:19px;background:#26292e}
+.nav3d-visit.done{background:#3a3f46}
+#nav3d-street{position:absolute;z-index:5;left:50%;transform:translateX(-50%);
+  bottom:calc(150px + env(safe-area-inset-bottom));background:var(--card);color:var(--ink);
+  font-weight:800;font-size:17px;padding:7px 18px;border-radius:999px;
+  box-shadow:0 1px 6px rgba(0,0,0,.28);max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nav3d-top{position:absolute;z-index:5;top:calc(12px + env(safe-area-inset-top));inset-inline:12px;
+  display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+#nav3d-next{flex:1;min-width:180px;background:var(--card);border-radius:18px;
+  box-shadow:0 1px 6px rgba(0,0,0,.28);padding:10px 14px;font-weight:800;font-size:16px}
+#nav3d-next small{display:block;color:var(--muted);font-weight:700;font-size:13px}
+#nav3d-bearing,#nav3d-pitch,#nav3d-basemap,#nav3d-voice{border:0;background:var(--card);
+  border-radius:999px;box-shadow:0 1px 6px rgba(0,0,0,.28);min-height:48px;padding:0 16px;
+  font-weight:800;font-size:14px;color:var(--ink);font-family:inherit}
+#nav3d-basemap{max-width:140px}
+#nav3d-pitch[aria-pressed="true"]{background:var(--brand);color:#fff}
+#nav3d-voice{font-size:18px}
+#nav3d-voice[aria-pressed="true"]{background:var(--brand)}
+#nav3d-recenter{position:absolute;z-index:6;inset-inline-end:14px;
+  bottom:calc(150px + env(safe-area-inset-bottom));min-width:52px;height:52px;border-radius:999px;
+  border:0;background:var(--card);box-shadow:0 1px 6px rgba(0,0,0,.28);font-size:16px;font-weight:800;
+  color:var(--ink);padding:0 16px;font-family:inherit}
+#nav3d-recenter.needs-recenter{background:var(--brand);color:#fff}
+#nav3d-bottom{position:absolute;z-index:5;inset-inline:0;bottom:0;background:var(--sheet);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border-radius:24px 24px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.2);
+  padding:12px 16px calc(14px + env(safe-area-inset-bottom));
+  display:flex;align-items:center;gap:14px}
+#nav3d-exit{flex:0 0 auto;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);
+  background:var(--card);font-size:20px}
+#nav3d-remaining{flex:1;text-align:center}
+#nav3d-distance{font-size:34px;font-weight:900;color:var(--brand-dark);line-height:1.1}
+#nav3d-sub{color:var(--muted);font-size:15px;font-weight:700}
+#nav3d-delivered{flex:0 0 auto;border:0;border-radius:999px;background:var(--brand);color:#fff;
+  min-height:52px;padding:0 20px;font-size:16px;font-weight:800}
 
-/* Mobile bottom sheet: peek / half / full, map stays visible */
-:root{--sheet-h:22dvh}
-#calc-peek{display:none}
-@media(max-width:819px){
-  #searchbar{top:calc(8px + env(safe-area-inset-top));inset-inline:10px;min-height:46px;padding:0 14px}
-  #locate{bottom:calc(var(--sheet-h) + 12px);transition:bottom .35s cubic-bezier(.32,.72,.24,1)}
-  #panel{height:var(--sheet-h);max-height:none;overflow:hidden;display:flex;flex-direction:column;
-    padding-top:6px;transition:height .35s cubic-bezier(.32,.72,.24,1);touch-action:pan-y}
-  #panel.dragging{transition:none}
-  .panel-grab{flex:0 0 auto;width:44px;height:5px;margin:4px auto 8px;cursor:grab;touch-action:none}
-  #panel header{flex:0 0 auto;touch-action:none;cursor:grab}
-  .sheet-scroll{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-  #panel[data-sheet="peek"] .sheet-scroll{overflow:hidden}
-  #calc-peek{display:block;width:100%;min-height:46px;margin-top:10px;border:0;border-radius:var(--radius);
-    background:var(--brand);color:#fff;font-size:15px;font-weight:800}
-  #calc-peek:disabled{opacity:.45}
-  #panel:not([data-sheet="peek"]) #calc-peek{display:none}
-  .leaflet-top.leaflet-left{top:62px}
-}
-@media(prefers-reduced-motion:reduce){
-  #panel,#locate{transition:none}
-}
+/* Turn-by-turn guidance banner (both nav views) */
+.guide-banner{display:flex;gap:12px;align-items:center;background:#26292e;color:#f6f7f4;
+  border-radius:20px;padding:12px 14px;box-shadow:0 2px 10px rgba(0,0,0,.28)}
+.guide-arrow{flex:0 0 52px;width:52px;height:52px;border-radius:16px;
+  background:var(--brand);display:grid;place-items:center}
+.guide-arrow svg{width:34px;height:34px;transition:transform .3s ease}
+.guide-text{min-width:0}
+.guide-main{font-size:20px;font-weight:800;line-height:1.35}
+.guide-sub{font-size:14px;font-weight:700;opacity:.85;line-height:1.4}
+#nav-guide{margin-bottom:12px}
+#nav3d-guide{flex:1 1 100%}
 </style>
 </head>
-<body>
+<body data-tab="stops">
 
 <div id="map" aria-label="خريطة إسكندرية"></div>
 
-<div id="searchbar" role="search">
-  <span class="search-icon" aria-hidden="true">⌕</span>
-  <input id="search" type="search" autocomplete="off"
-         placeholder="ابحث عن شارع في إسكندرية…" aria-label="ابحث عن شارع">
-  <ul id="search-results" hidden></ul>
-</div>
-<button type="button" id="locate" aria-label="موقعي الحالي" title="موقعي الحالي">◎</button>
-
-<div id="nav-bar" hidden>
-  <p id="nav-next"></p>
-  <p id="nav-remaining"></p>
-  <div class="nav-actions">
-    <button type="button" id="nav-delivered">تم التسليم</button>
-    <button type="button" id="nav-bearing" aria-pressed="true">اتجاه الحركة</button>
-    <button type="button" id="nav-stop">إيقاف</button>
-  </div>
-</div>
-
-<section id="panel" data-sheet="peek" aria-label="لوحة حساب المسار">
-  <div class="panel-grab" aria-hidden="true"></div>
-  <header>
+<header id="topbar">
+  <div class="search-row">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">⚡</span>
       <h1>انجزني</h1>
     </div>
-    <p id="status">جاري تحميل شبكة الطرق…</p>
+    <div id="searchbar" role="search">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input id="search" type="search" autocomplete="off"
+             placeholder="ابحث عن شارع في إسكندرية…" aria-label="ابحث عن شارع">
+      <span class="search-kbd" aria-hidden="true">/</span>
+      <ul id="search-results" hidden></ul>
+    </div>
+  </div>
+  <nav class="chip-row" aria-label="أقسام اللوحة">
+    <button type="button" id="panel-toggle" class="chip" aria-selected="true" aria-controls="panel">
+      المحطات <span class="count-badge" id="panel-toggle-count">0</span>
+    </button>
+    <button type="button" id="chip-result" class="chip" aria-selected="false" disabled>النتيجة</button>
+    <button type="button" id="chip-google" class="chip" aria-selected="false" disabled>روابط Google</button>
+  </nav>
+</header>
+
+<div class="fab-stack">
+  <button type="button" id="basemap-btn" class="fab" aria-label="الخريطة الأساسية" title="الخريطة الأساسية">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 8l-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
+  </button>
+  <button type="button" id="locate" class="fab" aria-label="موقعي الحالي" title="موقعي الحالي">◎</button>
+  <button type="button" id="fab-3d" class="fab" aria-label="بدء الملاحة ثلاثية الأبعاد" title="ملاحة 3D">3D</button>
+</div>
+
+<p id="status">جاري تحميل شبكة الطرق…</p>
+
+<div id="nav-bar" hidden>
+  <div class="guide-banner" id="nav-guide" aria-live="polite">
+    <div class="guide-arrow"><svg id="nav-guide-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 L19.5 21 L12 16 L4.5 21 Z" fill="#fff"/></svg></div>
+    <div class="guide-text"><div class="guide-main" id="nav-guide-main">…</div>
+    <div class="guide-sub" id="nav-guide-sub"></div></div>
+  </div>
+    <p id="nav-next"></p>
+  <p id="nav-remaining"></p>
+  <div class="nav-actions">
+    <button type="button" id="nav-delivered">تم التسليم</button>
+    <button type="button" id="nav-bearing" aria-pressed="true">اتجاه الحركة</button>
+    <button type="button" id="nav-voice" aria-pressed="false" title="تشغيل الإرشاد الصوتي">🔇</button>
+    <button type="button" id="nav-stop">إيقاف</button>
+  </div>
+</div>
+
+<div id="nav3d" hidden>
+  <div id="nav3d-map" aria-label="ملاحة ثلاثية الأبعاد"></div>
+  <div id="nav3d-top">
+    <div class="guide-banner" id="nav3d-guide" aria-live="polite">
+    <div class="guide-arrow"><svg id="nav3d-guide-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 L19.5 21 L12 16 L4.5 21 Z" fill="#fff"/></svg></div>
+    <div class="guide-text"><div class="guide-main" id="nav3d-guide-main">…</div>
+    <div class="guide-sub" id="nav3d-guide-sub"></div></div>
+  </div>
+      <div id="nav3d-next"></div>
+    <button type="button" id="nav3d-bearing" aria-pressed="true">اتجاه الحركة</button>
+    <button type="button" id="nav3d-pitch" aria-pressed="true" title="تبديل العرض ثلاثي/ثنائي الأبعاد">3D</button>
+    <button type="button" id="nav3d-voice" aria-pressed="false" title="تشغيل الإرشاد الصوتي">🔇</button>
+    <select id="nav3d-basemap" aria-label="خريطة الأساس في الملاحة"></select>
+  </div>
+  <div id="nav3d-street" hidden></div>
+  <button type="button" id="nav3d-recenter" aria-label="إعادة التمركز على موقعي">◎ موقعي</button>
+  <div id="nav3d-bottom">
+    <button type="button" id="nav3d-exit" aria-label="إنهاء الملاحة">✕</button>
+    <div id="nav3d-remaining">
+      <div id="nav3d-distance">—</div>
+      <div id="nav3d-sub">المسافة المتبقية للإجمالي</div>
+    </div>
+    <button type="button" id="nav3d-delivered">تم التسليم</button>
+  </div>
+</div>
+
+<section id="panel" data-sheet="peek" aria-label="لوحة التخطيط">
+  <div class="panel-grab" aria-hidden="true"></div>
+  <header>
+    <div class="panel-head">
+      <h2 class="panel-title">المحطات</h2>
+      <span class="count-badge" id="panel-count">0</span>
+      <button type="button" id="panel-close" aria-label="تصغير اللوحة">✕</button>
+    </div>
     <button type="button" id="calc-peek" disabled>احسب المسار</button>
   </header>
   <div class="sheet-scroll">
-
-  <ol id="stops" aria-label="المحطات"></ol>
-  <p id="empty">دوس على الخريطة لإضافة محطة.</p>
-
-  <div class="controls">
-    <label class="check">
-      <input type="checkbox" id="reorder">
-      أفضل ترتيب للمحطات
-    </label>
-    <div class="actions">
-      <button type="button" id="calc" class="primary" disabled>احسب المسار</button>
-      <button type="button" id="clear">مسح الكل</button>
+    <div id="tab-stops">
+      <ol id="stops" aria-label="المحطات"></ol>
+      <p id="empty">دوس على الخريطة لإضافة محطة، واسحب اللوحة لفوق للتفاصيل.</p>
+      <div class="controls">
+        <label class="check">
+          <input type="checkbox" id="reorder">
+          أفضل ترتيب للمحطات
+        </label>
+        <div class="actions">
+          <button type="button" id="calc" class="primary" disabled>احسب المسار</button>
+          <button type="button" id="clear">مسح الكل</button>
+        </div>
+      </div>
     </div>
-  </div>
 
-  <div id="result" hidden>
-    <h2 id="totals"></h2>
-    <ol id="legs"></ol>
-    <h3>الشوارع الرئيسية</h3>
-    <p id="streets"></p>
-    <h3>ترتيب الزيارة</h3>
-    <ol id="visit-order"></ol>
-    <button type="button" id="start-nav">ابدأ التوصيل</button>
-    <div class="result-actions">
-      <button type="button" id="report-btn">التقرير</button>
-      <button type="button" id="google-btn" class="primary">روابط Google</button>
+    <div id="result" hidden aria-label="ملخص المسار">
+      <div class="summary-head">
+        <span class="summary-label">أقصر مسافة</span>
+        <span id="summary-visits"></span>
+      </div>
+      <h2 id="totals"></h2>
+      <button type="button" id="start-nav">ابدأ التوصيل</button>
+      <div id="leg-strip" class="leg-strip" aria-label="أجزاء المسار بالترتيب"></div>
+      <div class="result-actions">
+        <button type="button" id="report-btn">التقرير</button>
+        <button type="button" id="google-btn" class="primary" aria-expanded="false">روابط Google</button>
+      </div>
+      <details id="result-details">
+        <summary>التفاصيل وترتيب الزيارة</summary>
+        <ol id="legs"></ol>
+        <h3>الشوارع الرئيسية</h3>
+        <p id="streets"></p>
+        <h3>ترتيب الزيارة</h3>
+        <ol id="visit-order"></ol>
+      </details>
     </div>
-    <p id="google-note" class="note" hidden></p>
-    <h3 id="google-links-title" hidden>روابط Google Maps بالترتيب</h3>
-    <ol id="google-links"></ol>
-  </div>
+
+    <div id="tab-google">
+      <h2 class="google-title">روابط Google</h2>
+      <div id="google-wrap">
+        <p id="google-note" class="note" hidden></p>
+        <h3 id="google-links-title" hidden>روابط Google Maps بالترتيب</h3>
+        <ol id="google-links"></ol>
+      </div>
+    </div>
   </div>
 </section>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="graph-1.js"></script>
 <script src="graph-2.js"></script>
 <script src="graph-3.js"></script>
@@ -732,32 +956,53 @@ const map = L.map('map', {
 // Basemap is display-only (routing runs on Ammar's network). Several
 // providers because OSM tiles sometimes hang; Esri Street is the default,
 // like his Omayed site. If a provider keeps failing, fall back automatically.
-const basemaps = {
-  'شوارع Esri': L.tileLayer(
-    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-    { maxZoom: 19, keepBuffer: 4, updateWhenZooming: false, attribution: 'Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors' }),
-  'صور جوية Esri': L.tileLayer(
-    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    { maxZoom: 19, keepBuffer: 4, updateWhenZooming: false, attribution: 'Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics' }),
-  'فاتحة Esri': L.tileLayer(
-    'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-    { maxZoom: 19, keepBuffer: 4, updateWhenZooming: false, attribution: 'Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors' }),
-  'OpenTopoMap': L.tileLayer(
-    'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
-    { maxZoom: 17, keepBuffer: 4, updateWhenZooming: false, subdomains: 'abc',
-      attribution: 'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' }),
-  'طبوغرافية Esri': L.tileLayer(
-    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-    { maxZoom: 19, keepBuffer: 4, updateWhenZooming: false, attribution: 'Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors' }),
-  'OpenStreetMap': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19, keepBuffer: 4, updateWhenZooming: false,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-  })
+// One definition per basemap, shared by planning (Leaflet) and 3D
+// navigation (MapLibre raster): whichever basemap Ammar picks in planning
+// is the one that tilts into 3D — each basemap has its own 3D, no forced
+// satellite imagery. labelsTiles only where the base has no labels itself.
+const BASEMAP_DEFS = {
+  'شوارع Esri': { maxZoom: 19,
+    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'],
+    attribution: 'Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors' },
+  'صور جوية Esri': { maxZoom: 19,
+    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+    labelsTiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}'],
+    attribution: 'Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics' },
+  'فاتحة Esri': { maxZoom: 19,
+    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}'],
+    labelsTiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}'],
+    attribution: 'Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors' },
+  'OpenTopoMap': { maxZoom: 17,
+    tiles: ['https://a.tile.opentopomap.org/{z}/{x}/{y}.png',
+            'https://b.tile.opentopomap.org/{z}/{x}/{y}.png',
+            'https://c.tile.opentopomap.org/{z}/{x}/{y}.png'],
+    attribution: 'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' },
+  'طبوغرافية Esri': { maxZoom: 19,
+    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'],
+    attribution: 'Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors' },
+  'OpenStreetMap': { maxZoom: 19,
+    tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }
 };
-let currentBasemap = basemaps['شوارع Esri'].addTo(map);
+const basemaps = {};
+Object.entries(BASEMAP_DEFS).forEach(([name, def]) => {
+  basemaps[name] = L.tileLayer(def.tiles[0].replace('https://a.tile', 'https://{s}.tile'),
+    { maxZoom: def.maxZoom, keepBuffer: 4, updateWhenZooming: false,
+      subdomains: 'abc', attribution: def.attribution });
+});
+let currentBasemapName = 'شوارع Esri';
+let currentBasemap = basemaps[currentBasemapName].addTo(map);
 L.control.layers(basemaps, null, { position: 'topleft' }).addTo(map);
-map.on('baselayerchange', (e) => { currentBasemap = e.layer; tileErrors = 0; });
-
+map.on('baselayerchange', (e) => {
+  currentBasemap = e.layer; currentBasemapName = e.name; tileErrors = 0;
+  syncNavBasemapSelect();
+});
+function setPlanningBasemap(name) {
+  if (!basemaps[name] || name === currentBasemapName) return;
+  map.removeLayer(currentBasemap);
+  currentBasemap = basemaps[name].addTo(map);
+  currentBasemapName = name;
+}
 let tileErrors = 0;
 Object.values(basemaps).forEach((layer) => layer.on('tileerror', () => {
   if (layer !== currentBasemap) return;
@@ -767,6 +1012,8 @@ Object.values(basemaps).forEach((layer) => layer.on('tileerror', () => {
       ? basemaps['شوارع Esri'] : basemaps['فاتحة Esri'];
     map.removeLayer(layer);
     currentBasemap = fallback.addTo(map);
+    currentBasemapName = Object.keys(basemaps).find((k) => basemaps[k] === fallback);
+    syncNavBasemapSelect();
     tileErrors = 0;
     statusEl.textContent = 'الخريطة الأساسية علّقت، بدّلتها تلقائيًا لبديل تاني. تقدر تغيّرها من زرار الطبقات فوق.';
   }
@@ -863,6 +1110,7 @@ function renderStops() {
 function invalidateResult() {
   if (typeof nav !== 'undefined' && nav.active) stopNav();
   visitRank = null; lastResult = null; resultEl.hidden = true;
+  if (document.getElementById('panel').dataset.sheet === 'mini') setSheet('peek');
   if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
   const gl = document.getElementById('google-links');
   if (gl) gl.replaceChildren();
@@ -952,7 +1200,9 @@ calcBtn.addEventListener('click', () => {
   renderGoogleLinks();
   resultEl.hidden = false;
   statusEl.textContent = 'الأرقام بترتيب الزيارة. اسحب اللوحة لفوق للتفاصيل.';
-  setSheet('peek');
+  // Mini (header-only) sheet so summary card + sheet don't cover half the
+  // phone; tapping the sheet header expands it again.
+  setSheet('mini');
 });
 
 
@@ -983,6 +1233,44 @@ body{font-family:Tahoma,system-ui,sans-serif;margin:32px;color:#1c1e21}
 h1{color:#e8590c;font-size:24px}table{width:100%;border-collapse:collapse;margin:16px 0}
 th,td{border:1px solid #dee2e6;padding:10px;text-align:right}th{background:#fff4e6}
 .total{font-size:17px;font-weight:700}
+
+/* 3D navigation (MapLibre, Google-Maps-like) */
+#nav3d{position:fixed;inset:0;z-index:1300;background:#202124}
+#nav3d-map{position:absolute;inset:0}
+#nav3d .maplibregl-ctrl-attrib{font-size:10px}
+.nav3d-arrow{width:92px;height:64px;border-radius:50%;background:rgba(255,255,255,.92);
+  box-shadow:0 2px 10px rgba(0,0,0,.35);display:grid;place-items:center;pointer-events:none}
+.nav3d-arrow svg{width:46px;height:46px}
+.nav3d-visit{width:34px;height:34px;border-radius:50%;background:#f76707;color:#fff;
+  border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);display:grid;place-items:center;
+  font-weight:800;font-size:15px;font-family:inherit}
+.nav3d-visit.next{width:44px;height:44px;font-size:19px;background:#1a73e8}
+.nav3d-visit.done{background:#2b8a3e}
+#nav3d-street{position:absolute;z-index:5;left:50%;transform:translateX(-50%);
+  bottom:calc(150px + env(safe-area-inset-bottom));background:#fff;color:#1a73e8;
+  font-weight:800;font-size:17px;padding:6px 18px;border-radius:999px;
+  box-shadow:0 1px 6px rgba(0,0,0,.3);max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nav3d-top{position:absolute;z-index:5;top:calc(12px + env(safe-area-inset-top));inset-inline:12px;
+  display:flex;gap:8px;align-items:flex-start}
+#nav3d-next{flex:1;background:#fff;border-radius:14px;box-shadow:0 1px 6px rgba(0,0,0,.3);
+  padding:10px 14px;font-weight:800;font-size:16px;color:#202124}
+#nav3d-next small{display:block;color:#5f6368;font-weight:600;font-size:13px}
+#nav3d-bearing{border:0;background:#fff;border-radius:14px;box-shadow:0 1px 6px rgba(0,0,0,.3);
+  min-height:48px;padding:0 14px;font-weight:800;font-size:14px;color:#1a73e8}
+#nav3d-recenter{position:absolute;z-index:5;inset-inline-end:14px;
+  bottom:calc(150px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;
+  border:0;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.3);font-size:24px;color:#1a73e8}
+#nav3d-bottom{position:absolute;z-index:5;inset-inline:0;bottom:0;background:#fff;
+  border-radius:20px 20px 0 0;box-shadow:0 -2px 14px rgba(0,0,0,.25);
+  padding:12px 16px calc(14px + env(safe-area-inset-bottom));
+  display:flex;align-items:center;gap:14px}
+#nav3d-exit{flex:0 0 auto;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);
+  background:#fff;font-size:22px;color:#202124}
+#nav3d-remaining{flex:1;text-align:center}
+#nav3d-distance{font-size:34px;font-weight:800;color:#188038;line-height:1.1}
+#nav3d-sub{color:#5f6368;font-size:15px;font-weight:600}
+#nav3d-delivered{flex:0 0 auto;border:0;border-radius:14px;background:var(--green);color:#fff;
+  min-height:52px;padding:0 18px;font-size:16px;font-weight:800}
 </style></head><body>
 <h1>⚡ تقرير التوصيل — انجزني</h1>
 <p>التاريخ: ${new Date().toLocaleString('ar-EG')}</p>
@@ -991,7 +1279,8 @@ th,td{border:1px solid #dee2e6;padding:10px;text-align:right}th{background:#fff4
 <tbody>${rows}</tbody></table>
 <h2>الشوارع الرئيسية</h2><p>${escapeHtml(streets)}</p>
 <p>اتحسب على شبكة طرق إسكندرية الخاصة بـ انجزني، والوقت تقديري حسب سرعات الشبكة مش حركة مرور لحظية.</p>
-<script>window.onload=()=>window.print()<\/script></body></html>`);
+<script>window.onload=()=>window.print()<\/script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{});});}</script>
+</body></html>`);
   w.document.close();
 });
 
@@ -1132,6 +1421,246 @@ function projectOnRoute(geom, cum, lat, lon) {
 }
 window.__engeznyNavHelpers = { haversineM, routeCumulative, projectOnRoute };
 
+/*GUIDE-BEGIN*/
+// --- Turn-by-turn guidance (انجزني) ---
+// Maneuvers are built from the calculated route itself: leg geometry +
+// per-street segments from Ammar's network. Progress is measured as
+// distance-along-route, so when the route passes the same point twice the
+// instruction still follows the correct pass, not the nearest line.
+let guideVoiceOn = false; // default off; in-memory only, per session
+const guide = { maneuvers: [], spans: [], spoken: new Set(), lastAlong: 0 };
+
+function guideBearing(a, b) { // a,b: [lon,lat] -> degrees clockwise from north
+  return bearingBetween(a[1], a[0], b[1], b[0]);
+}
+function guidePointAt(geom, cum, d) {
+  const total = cum[cum.length - 1];
+  d = Math.max(0, Math.min(total, d));
+  let lo = 0, hi = cum.length - 1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (cum[mid] < d) lo = mid + 1; else hi = mid; }
+  const i = Math.max(1, lo);
+  const segLen = cum[i] - cum[i - 1] || 1;
+  const t = (d - cum[i - 1]) / segLen;
+  return [geom[i - 1][0] + (geom[i][0] - geom[i - 1][0]) * t,
+          geom[i - 1][1] + (geom[i][1] - geom[i - 1][1]) * t];
+}
+function guideDelta(inB, outB) { return ((outB - inB + 540) % 360) - 180; } // + = right
+function classifyTurn(delta) {
+  const a = Math.abs(delta), side = delta < 0 ? 'left' : 'right';
+  if (a < 25) return 'straight';
+  if (a < 60) return 'slight-' + side;
+  if (a <= 120) return side;
+  if (a <= 165) return 'sharp-' + side;
+  return 'uturn';
+}
+function streetPhrase(name) {
+  if (!name) return '';
+  return /^(شارع|طريق|كوبري|ميدان|محور|نفق|جسر)/.test(name) ? 'في ' + name : 'في شارع ' + name;
+}
+function fmtGuideDist(m) {
+  if (m >= 1000) return (m / 1000).toFixed(1).replace(/\.0$/, '') + ' كم';
+  if (m > 100) return Math.round(m / 50) * 50 + ' م';
+  return Math.max(10, Math.round(m / 10) * 10) + ' م';
+}
+function maneuverVerb(type) {
+  return { straight: 'كمّل على طول', depart: 'امشي على طول',
+    left: 'ادخل شمال', right: 'ادخل يمين',
+    'slight-left': 'خد شمال خفيف', 'slight-right': 'خد يمين خفيف',
+    'sharp-left': 'ادخل شمال حاد', 'sharp-right': 'ادخل يمين حاد',
+    uturn: 'لف وارجع' }[type] || 'كمّل على طول';
+}
+function maneuverInstruction(m, distLeft) {
+  if (m.type === 'arrive') {
+    return m.final ? 'وصلت لآخر زيارة ✓' : 'وصلت للزيارة ' + m.visit;
+  }
+  const when = distLeft <= 30 ? 'دلوقتي ' : 'بعد ' + fmtGuideDist(distLeft) + ' ';
+  const where = m.street ? ' ' + streetPhrase(m.street)
+    : (m.type === 'straight' || m.type === 'depart' ? '' : ' في الشارع الجانبي');
+  return when + maneuverVerb(m.type) + where;
+}
+const GUIDE_ARROW_DEG = { straight: 0, depart: 0, arrive: 0,
+  'slight-left': -35, 'slight-right': 35, left: -90, right: 90,
+  'sharp-left': -135, 'sharp-right': 135, uturn: 180 };
+
+// legs: routeStops().legs; visits[k] = visit number at end of leg k.
+function buildManeuvers(legs, visits) {
+  const maneuvers = [], spans = [];
+  let offset = 0;
+  legs.forEach(({ leg }, k) => {
+    const geom = leg.geometry, cum = routeCumulative(geom);
+    const geomTotal = cum[cum.length - 1];
+    if (!geomTotal) return;
+    // Merge very short segments (<30 m) into the previous one: no spam
+    // from tiny connectors/alleys; the following real street still gets
+    // its maneuver at its own boundary.
+    const segs = [];
+    (leg.segments || []).forEach((s) => {
+      const name = (s.name || '').trim() || null;
+      const last = segs[segs.length - 1];
+      if (last && (s.distanceM < 30 || last.name === name)) last.distanceM += s.distanceM;
+      else segs.push({ name, distanceM: s.distanceM });
+    });
+    if (!segs.length) segs.push({ name: null, distanceM: leg.distanceM || geomTotal });
+    const scale = leg.distanceM ? geomTotal / leg.distanceM : 1;
+    let segCum = 0;
+    segs.forEach((s, si) => {
+      const from = offset + segCum * scale;
+      segCum += s.distanceM;
+      const to = offset + Math.min(geomTotal, segCum * scale);
+      spans.push({ from, to, name: s.name });
+      if (si === 0) return;
+      const at = from, local = at - offset;
+      if (local < 15 || local > geomTotal - 15) return;
+      const inB = guideBearing(guidePointAt(geom, cum, local - 20), guidePointAt(geom, cum, local));
+      const outB = guideBearing(guidePointAt(geom, cum, local), guidePointAt(geom, cum, local + 20));
+      const delta = guideDelta(inB, outB);
+      const type = classifyTurn(delta);
+      // Straight onto a new street only matters if that street runs a
+      // while and actually has a (different) name to announce.
+      if (type === 'straight' &&
+          (s.distanceM < 80 || !s.name || s.name === segs[si - 1].name)) return;
+      maneuvers.push({ distAlong: at, type, delta, street: s.name,
+                       fromStreet: segs[si - 1].name });
+    });
+    // Sharp bends inside one long street (same name, real turn).
+    for (let i = 1; i + 1 < geom.length; i++) {
+      const d = cum[i];
+      if (d < 40 || d > geomTotal - 40) continue;
+      const inB = guideBearing(guidePointAt(geom, cum, d - 25), guidePointAt(geom, cum, d));
+      const outB = guideBearing(guidePointAt(geom, cum, d), guidePointAt(geom, cum, d + 25));
+      const delta = guideDelta(inB, outB);
+      if (Math.abs(delta) < 60) continue;
+      const at = offset + d;
+      if (maneuvers.some((m) => Math.abs(m.distAlong - at) < 70)) continue;
+      const span = spans.find((sp) => at >= sp.from && at <= sp.to);
+      maneuvers.push({ distAlong: at, type: classifyTurn(delta), delta,
+                       street: span ? span.name : null, bend: true });
+    }
+    maneuvers.push({ distAlong: offset + geomTotal, type: 'arrive',
+                     visit: visits[k], final: k === legs.length - 1 });
+    offset += geomTotal;
+  });
+  maneuvers.sort((a, b) => a.distAlong - b.distAlong);
+  // Arrival wins over a turn right before it; dedupe close maneuvers.
+  const clean = maneuvers.filter((m, i) => {
+    if (m.type === 'arrive') return true;
+    const next = maneuvers[i + 1];
+    if (next && next.type === 'arrive' && next.distAlong - m.distAlong < 35) return false;
+    const prev = maneuvers[i - 1];
+    if (prev && prev.type !== 'arrive' && m.distAlong - prev.distAlong < 40 &&
+        Math.abs(m.delta || 0) <= Math.abs(prev.delta || 0)) return false;
+    return true;
+  });
+  const firstSpan = spans.find((sp) => sp.name);
+  clean.unshift({ distAlong: 0, type: 'depart',
+                  street: firstSpan ? firstSpan.name : null });
+  return { maneuvers: clean, spans, total: offset };
+}
+
+function guideCurrentStreet(progress) {
+  const span = guide.spans.find((sp) => progress >= sp.from && progress <= sp.to);
+  return span ? span.name : null;
+}
+function guideNextManeuver(progress) {
+  const idx = guide.maneuvers.findIndex((m) => m.distAlong > progress + 8);
+  return idx === -1 ? guide.maneuvers.length - 1 : idx;
+}
+function speakGuide(text) {
+  if (!guideVoiceOn || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ar-EG'; u.rate = 0.95;
+    const v = speechSynthesis.getVoices().find((x) => /^ar/i.test(x.lang));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) { /* voice is optional */ }
+}
+function updateGuide(progress) {
+  if (!guide.maneuvers.length) return;
+  guide.lastAlong = progress;
+  const idx = guideNextManeuver(progress);
+  const m = guide.maneuvers[idx];
+  const distLeft = Math.max(0, m.distAlong - progress);
+  const main = maneuverInstruction(m, distLeft);
+  const cur = guideCurrentStreet(progress);
+  const sub = m.type === 'arrive' ? 'تم التسليم؟ دوس «تم التسليم»'
+    : cur ? 'امشي في ' + (streetPhrase(cur).replace(/^في /, '')) +
+            ' لمدة ' + fmtGuideDist(distLeft)
+          : 'كمّل على الطريق الحالي لمدة ' + fmtGuideDist(distLeft);
+  [['nav-guide-main', 'nav-guide-sub', 'nav-guide-arrow'],
+   ['nav3d-guide-main', 'nav3d-guide-sub', 'nav3d-guide-arrow']].forEach(([a, b, c]) => {
+    const mainEl = document.getElementById(a), subEl = document.getElementById(b),
+          arrowEl = document.getElementById(c);
+    if (mainEl) mainEl.textContent = main;
+    if (subEl) subEl.textContent = sub;
+    if (arrowEl) arrowEl.style.transform =
+      'rotate(' + (GUIDE_ARROW_DEG[m.type] || 0) + 'deg)';
+  });
+  // Voice: once at ~200 m, once at ~50 m, per maneuver.
+  if (guideVoiceOn && m.type !== 'arrive') {
+    if (distLeft <= 220 && distLeft > 70 && !guide.spoken.has(idx + ':200')) {
+      guide.spoken.add(idx + ':200'); speakGuide(main);
+    } else if (distLeft <= 60 && distLeft > 8 && !guide.spoken.has(idx + ':50')) {
+      guide.spoken.add(idx + ':50'); speakGuide(maneuverInstruction(m, 0));
+    }
+  }
+}
+function resetGuide(legs, visits) {
+  const built = buildManeuvers(legs, visits);
+  guide.maneuvers = built.maneuvers;
+  guide.spans = built.spans;
+  guide.spoken = new Set();
+  guide.lastAlong = 0;
+  updateGuide(0);
+}
+function speakGuideArrival(visit, final) {
+  speakGuide(final ? 'وصلت لآخر زيارة، تم التوصيل'
+                   : 'وصلت للزيارة ' + visit);
+}
+function syncGuideVoiceBtns() {
+  ['nav-voice', 'nav3d-voice'].forEach((id) => {
+    const b = document.getElementById(id);
+    if (!b) return;
+    b.textContent = guideVoiceOn ? '🔊' : '🔇';
+    b.setAttribute('aria-pressed', String(guideVoiceOn));
+    b.title = guideVoiceOn ? 'إيقاف الإرشاد الصوتي' : 'تشغيل الإرشاد الصوتي';
+  });
+}
+function toggleGuideVoice() {
+  guideVoiceOn = !guideVoiceOn;
+  syncGuideVoiceBtns();
+  if (guideVoiceOn) {
+    const idx = guideNextManeuver(guide.lastAlong);
+    const m = guide.maneuvers[idx];
+    if (m) speakGuide(maneuverInstruction(m, Math.max(0, m.distAlong - guide.lastAlong)));
+  } else if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+// Projection that respects progress: when the route crosses itself, the
+// candidate near the distance already travelled wins over a nearer point
+// on another pass. Falls back to global nearest when truly off-route.
+function projectOnRouteProgressive(geom, cum, lat, lon, lastAlong) {
+  let bestWin = null, bestAll = null;
+  for (let i = 1; i < geom.length; i++) {
+    const [ax, ay] = geom[i - 1], [bx, by] = geom[i];
+    const dx = bx - ax, dy = by - ay;
+    const len2 = dx * dx + dy * dy;
+    let t = len2 ? ((lon - ax) * dx + (lat - ay) * dy) / len2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    const d = haversineM(lat, lon, ay + t * dy, ax + t * dx);
+    const cand = { distFrom: d, seg: i - 1, t,
+                   distAlong: cum[i - 1] + t * (cum[i] - cum[i - 1]) };
+    if (!bestAll || d < bestAll.distFrom) bestAll = cand;
+    if (cand.distAlong >= lastAlong - 60 && cand.distAlong <= lastAlong + 600 &&
+        (!bestWin || d < bestWin.distFrom)) bestWin = cand;
+  }
+  return (bestWin && bestWin.distFrom <= 80) ? bestWin : bestAll;
+}
+window.__engeznyGuide = { buildManeuvers, classifyTurn, maneuverInstruction,
+  fmtGuideDist, projectOnRouteProgressive, guideNextManeuver };
+/*GUIDE-END*/
+
+
 let watchId = null, followMe = false, lastFix = null;
 let myMarker = null, accCircle = null, animFrame = null;
 let wakeLock = null;
@@ -1144,8 +1673,17 @@ const nav = { active: false, targets: [], next: 0, geom: null, cum: null,
 // else the route segment ahead. At standstill the last direction holds.
 let headingUp = true;          // default on Start
 let lastHeading = null;        // degrees, 0 = north, clockwise
-let headingAnchor = null;      // last fix used for movement bearing
+let headingAnchor = null;      // last fix used for movement bearing {lat,lon,at}
 let bearingAnim = null;
+let compassHeading = null, compassAt = 0, compassListening = false;
+let lastMoveSpeed = 0;         // m/s, from GPS or between fixes
+function smoothHeadingTo(deg, weight) {
+  if (deg == null || isNaN(deg)) return;
+  deg = ((deg % 360) + 360) % 360;
+  if (lastHeading == null) { lastHeading = deg; return; }
+  const delta = ((deg - lastHeading + 540) % 360) - 180; // shortest arc
+  lastHeading = ((lastHeading + delta * weight) % 360 + 360) % 360;
+}
 const canRotate = () => typeof map.setBearing === 'function';
 function bearingBetween(aLat, aLon, bLat, bLon) {
   const dLon = (bLon - aLon) * Math.PI / 180;
@@ -1158,7 +1696,7 @@ function animateBearingTo(targetDeg) {
   if (!canRotate()) return;
   const from = map.getBearing();
   let delta = ((targetDeg - from + 540) % 360) - 180; // shortest arc
-  if (Math.abs(delta) < 2) return;                      // deadband vs jitter
+  if (Math.abs(delta) < 1) return;                      // deadband vs jitter
   cancelAnimationFrame(bearingAnim);
   const t0 = performance.now(), dur = 600;
   const step = (now) => {
@@ -1174,16 +1712,79 @@ function applyHeading() {
   animateBearingTo(headingUp && lastHeading != null ? -lastHeading : 0);
 }
 function updateHeading(lat, lon, heading, speed) {
-  if (heading != null && !isNaN(heading) && (speed == null || speed > 1.5)) {
-    lastHeading = heading;
-    headingAnchor = { lat, lon };
-  } else if (headingAnchor) {
-    if (haversineM(headingAnchor.lat, headingAnchor.lon, lat, lon) >= 8) {
-      lastHeading = bearingBetween(headingAnchor.lat, headingAnchor.lon, lat, lon);
-      headingAnchor = { lat, lon };
-    }
-  } else headingAnchor = { lat, lon };
+  // Why rotation failed while walking before: GPS course was only trusted
+  // above 1.5 m/s (5.4 km/h, faster than walking) and iOS Safari usually
+  // sends heading=null at walking speed, while the between-fixes fallback
+  // needed 8 m. Now: course trusted from 0.5 m/s, movement bearing from
+  // 4 m, and the phone compass covers slow/standstill turning.
+  const now = Date.now();
+  let moved = 0, dt = 0;
+  if (headingAnchor) {
+    moved = haversineM(headingAnchor.lat, headingAnchor.lon, lat, lon);
+    dt = Math.max(0.001, (now - headingAnchor.at) / 1000);
+  }
+  const gpsSpeed = (speed != null && !isNaN(speed) && speed >= 0) ? speed : null;
+  lastMoveSpeed = gpsSpeed != null ? gpsSpeed : (dt ? moved / dt : 0);
+  const compassFresh = compassHeading != null && now - compassAt < 3000;
+  if (heading != null && !isNaN(heading) && lastMoveSpeed >= 0.5) {
+    smoothHeadingTo(heading, 0.7);                       // GPS course
+    headingAnchor = { lat, lon, at: now };
+  } else if (headingAnchor && moved >= 4 && lastMoveSpeed >= 0.3) {
+    smoothHeadingTo(bearingBetween(headingAnchor.lat, headingAnchor.lon, lat, lon), 0.65);
+    headingAnchor = { lat, lon, at: now };
+  } else if (compassFresh && lastMoveSpeed < 0.8) {
+    smoothHeadingTo(compassHeading, 0.5);                // compass: slow/stopped
+    if (!headingAnchor || moved >= 4) headingAnchor = { lat, lon, at: now };
+  } else if (!headingAnchor) {
+    headingAnchor = { lat, lon, at: now };
+  }
   applyHeading();
+  refreshNavArrow();
+}
+// Phone compass: webkitCompassHeading on iOS, absolute alpha elsewhere.
+// iOS needs a permission request from a user tap (the Start button).
+function onCompass(ev) {
+  let deg = null;
+  if (ev.webkitCompassHeading != null && !isNaN(ev.webkitCompassHeading)) {
+    deg = ev.webkitCompassHeading;
+  } else if (ev.absolute && ev.alpha != null && !isNaN(ev.alpha)) {
+    deg = (360 - ev.alpha) % 360;
+  }
+  if (deg == null) return;
+  const screenAngle = (window.screen && screen.orientation && screen.orientation.angle) || 0;
+  compassHeading = ((deg + screenAngle) % 360 + 360) % 360;
+  compassAt = Date.now();
+  if (!nav.active) return;
+  // Compass drives rotation when GPS course cannot (walking/stopped);
+  // while clearly moving, GPS course stays in charge.
+  if (lastMoveSpeed < 0.8) {
+    const before = lastHeading;
+    smoothHeadingTo(compassHeading, 0.45);
+    const turned = before == null ||
+      Math.abs(((lastHeading - before + 540) % 360) - 180) >= 1;
+    if (turned) {
+      applyHeading();
+      refreshNavArrow();
+      if (nav3d.active && nav3d.follow && lastFix) {
+        applyNav3dCamera(lastFix.lat, lastFix.lon, 450);
+      }
+    }
+  }
+}
+async function enableCompass() {
+  try {
+    if (typeof DeviceOrientationEvent !== 'undefined' &&
+        typeof DeviceOrientationEvent.requestPermission === 'function') {
+      const res = await DeviceOrientationEvent.requestPermission();
+      if (res !== 'granted') return false;
+    }
+  } catch (e) { return false; }
+  if (!compassListening) {
+    compassListening = true;
+    window.addEventListener('deviceorientationabsolute', onCompass);
+    window.addEventListener('deviceorientation', onCompass);
+  }
+  return true;
 }
 function routeAheadHeading() {
   if (!nav.geom || nav.geom.length < 2) return;
@@ -1195,6 +1796,11 @@ function refreshBearingBtn() {
   b.setAttribute('aria-pressed', String(headingUp));
   b.textContent = headingUp ? 'اتجاه الحركة' : 'الشمال لفوق';
   if (!canRotate()) b.hidden = true;
+  const b3 = document.getElementById('nav3d-bearing');
+  if (b3) {
+    b3.setAttribute('aria-pressed', String(headingUp));
+    b3.textContent = headingUp ? 'اتجاه الحركة' : 'الشمال لفوق';
+  }
 }
 
 function setMyMarker(lat, lon, heading) {
@@ -1231,6 +1837,7 @@ function onFix(pos) {
   else { accCircle.setLatLng([lat, lon]); accCircle.setRadius(accuracy || 0); }
   if (followMe) map.panTo([lat, lon], { animate: true, duration: 0.8 });
   if (nav.active) navProgress(lat, lon);
+  if (nav3d.active) updateNav3dFix(lat, lon);
 }
 function onFixError(err) {
   statusEl.textContent = err.code === 1
@@ -1273,6 +1880,7 @@ function drawNavRoute(proj) {
     L.polyline(left, { color: '#ffffff', weight: 10, opacity: 0.9 }),
     L.polyline(left, { color: '#f76707', weight: 6, opacity: 0.98 })
   ]).addTo(map);
+  drawNav3dRoute(proj);
 }
 function updateNavBar(distToNext, distLeft) {
   const stopIdx = nav.targets[nav.next];
@@ -1283,6 +1891,7 @@ function updateNavBar(distToNext, distLeft) {
   document.getElementById('nav-remaining').textContent = stopIdx != null
     ? `باقي ${fmtDistance(distToNext)} للمحطة · ${fmtDistance(distLeft)} للإجمالي`
     : 'كل المحطات اتسلمت.';
+  updateNav3dBar(distToNext, distLeft);
 }
 function markDelivered(stopIdx) {
   const stop = stops[stopIdx];
@@ -1291,10 +1900,18 @@ function markDelivered(stopIdx) {
     iconSize: [30, 30], iconAnchor: [15, 15] }));
 }
 function advanceNav() {
+  const deliveredVisit = nav.next < nav.targets.length
+    ? visitRank[nav.targets[nav.next]] : null;
   if (nav.next < nav.targets.length) markDelivered(nav.targets[nav.next]);
   nav.next += 1;
+  if (deliveredVisit != null) {
+    speakGuideArrival(deliveredVisit, nav.next >= nav.targets.length);
+  }
   nav.offCount = 0;
+  refreshNav3dMarkers();
   if (nav.next >= nav.targets.length) {
+    updateGuide(guide.maneuvers.length
+      ? guide.maneuvers[guide.maneuvers.length - 1].distAlong : 0);
     updateNavBar(0, 0);
     statusEl.textContent = 'تم التوصيل ✓';
     setTimeout(stopNav, 4000);
@@ -1308,6 +1925,8 @@ function reroute(lat, lon) {
   if (!result) return;
   nav.geom = result.geometry;
   nav.cum = routeCumulative(nav.geom);
+  resetGuide(result.legs,
+    result.legs.map((_, k) => visitRank[nav.targets[nav.next + k]]));
   nav.lastReroute = Date.now();
   nav.offCount = 0;
   if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
@@ -1319,23 +1938,281 @@ function navProgress(lat, lon, force) {
   const target = stops[nav.targets[nav.next]];
   const distToTarget = haversineM(lat, lon, target.snap.lat, target.snap.lon);
   if (distToTarget <= 40) { advanceNav(); return; }
-  const proj = projectOnRoute(nav.geom, nav.cum, lat, lon);
+  const proj = projectOnRouteProgressive(nav.geom, nav.cum, lat, lon, guide.lastAlong);
   drawNavRoute(proj);
   const totalLeft = Math.max(0, nav.cum[nav.cum.length - 1] - proj.distAlong);
   updateNavBar(distToTarget, totalLeft);
+  updateGuide(proj.distAlong);
   if (proj.distFrom > 80) {
     nav.offCount += 1;
     if ((nav.offCount >= 3 || force) && Date.now() - nav.lastReroute > 15000) reroute(lat, lon);
   } else nav.offCount = 0;
 }
+// --- 3D navigation view (MapLibre, Google-Maps-like) ---
+// Leaflet cannot pitch, so navigation switches to a full-screen MapLibre
+// map using the SAME basemap selected in planning, tilted ~60° (3D/2D
+// toggle), heading-up, thick blue route, big arrow and a bottom bar with
+// remaining distance only (no speed or time, per Ammar). Planning stays on Leaflet. If MapLibre/WebGL is
+// unavailable, Leaflet heading-up nav is the fallback.
+const nav3d = { map: null, ready: false, active: false, markers: [],
+                arrow: null, follow: true,
+                pitch: 60, basemapName: null, appliedBasemapName: null };
+function nav3dSupported() {
+  if (typeof maplibregl === 'undefined') return false;
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch (e) { return false; }
+}
+function navBasemapSources(name) {
+  const def = BASEMAP_DEFS[name] || BASEMAP_DEFS['شوارع Esri'];
+  const sources = { basemap: { type: 'raster', tileSize: 256,
+    maxzoom: def.maxZoom, tiles: def.tiles, attribution: def.attribution } };
+  if (def.labelsTiles) sources.labels = { type: 'raster', tileSize: 256,
+    maxzoom: def.maxZoom, tiles: def.labelsTiles, attribution: 'Labels © Esri' };
+  return sources;
+}
+function nav3dStyle(name) {
+  const sources = navBasemapSources(name);
+  sources['route-done'] = { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] } } };
+  sources['route-left'] = { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] } } };
+  const layers = [{ id: 'basemap', type: 'raster', source: 'basemap' }];
+  if (sources.labels) layers.push({ id: 'labels', type: 'raster', source: 'labels',
+    paint: { 'raster-opacity': 0.9 } });
+  layers.push(
+    { id: 'route-done', type: 'line', source: 'route-done',
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#9aa0a6', 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 6, 18, 14] } },
+    { id: 'route-casing', type: 'line', source: 'route-left',
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 11, 18, 24] } },
+    { id: 'route-left', type: 'line', source: 'route-left',
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#2b3bff', 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 8, 18, 18] } });
+  return { version: 8, sources, layers };
+}
+// Swap the nav raster basemap live: pitch, bearing, route and markers stay.
+function setNavBasemap(name) {
+  if (!BASEMAP_DEFS[name]) return;
+  nav3d.basemapName = name;
+  syncNavBasemapSelect();
+  if (!nav3d.map || !nav3d.ready) return; // load handler applies it
+  ['labels', 'basemap'].forEach((id) => {
+    if (nav3d.map.getLayer(id)) nav3d.map.removeLayer(id);
+    if (nav3d.map.getSource(id)) nav3d.map.removeSource(id);
+  });
+  const sources = navBasemapSources(name);
+  nav3d.appliedBasemapName = name;
+  nav3d.map.addSource('basemap', sources.basemap);
+  nav3d.map.addLayer({ id: 'basemap', type: 'raster', source: 'basemap' }, 'route-done');
+  if (sources.labels) {
+    nav3d.map.addSource('labels', sources.labels);
+    nav3d.map.addLayer({ id: 'labels', type: 'raster', source: 'labels',
+      paint: { 'raster-opacity': 0.9 } }, 'route-done');
+  }
+}
+function syncNavBasemapSelect() {
+  const sel = document.getElementById('nav3d-basemap');
+  if (sel && sel.value !== currentBasemapName) sel.value = currentBasemapName;
+}
+function refreshNavArrow() {
+  if (!nav3d.arrow) return;
+  const el = nav3d.arrow.getElement();
+  const svg = el && el.querySelector('svg');
+  if (!svg) return;
+  // Heading-up: arrow fixed up-screen, map rotates under it. North-up:
+  // arrow itself points along the heading.
+  const deg = (headingUp || lastHeading == null) ? 0 : lastHeading;
+  svg.style.transform = `rotate(${deg}deg)`;
+}
+function applyNav3dCamera(lat, lon, duration) {
+  if (!nav3d.map) return;
+  const bearing = headingUp && lastHeading != null ? lastHeading : 0;
+  const cur = nav3d.map.getBearing();
+  const turned = Math.abs(((bearing - cur + 540) % 360) - 180);
+  if (turned < 1 && duration) { /* deadband: still recenter below */ }
+  nav3d.map.easeTo({ center: [lon, lat], zoom: 17.5, pitch: nav3d.pitch,
+    bearing, padding: { top: 90, bottom: 300, left: 0, right: 0 },
+    duration: duration == null ? 900 : duration, essential: true });
+  refreshNavArrow();
+}
+function initNav3d() {
+  if (nav3d.map) return true;
+  if (!nav3dSupported()) return false;
+  try {
+    const start = lastFix ? [lastFix.lon, lastFix.lat]
+      : (nav.geom && nav.geom[0]) || [29.93, 31.215];
+    nav3d.map = new maplibregl.Map({
+      container: 'nav3d-map', style: nav3dStyle(currentBasemapName), center: start,
+      zoom: 17.5, pitch: nav3d.pitch, bearing: headingUp && lastHeading != null ? lastHeading : 0,
+      attributionControl: { compact: true }, maxPitch: 70
+    });
+    nav3d.basemapName = currentBasemapName;
+    nav3d.appliedBasemapName = currentBasemapName;
+    nav3d.map.on('load', () => {
+      nav3d.ready = true;
+      if (nav3d.appliedBasemapName !== currentBasemapName) setNavBasemap(currentBasemapName);
+      drawNav3dRoute(null);
+    });
+    const pauseFollow = () => {
+      nav3d.follow = false;
+      const btn = document.getElementById('nav3d-recenter');
+      btn.classList.add('needs-recenter');
+      btn.textContent = '◎ ارجع لموقعي';
+    };
+    nav3d.map.on('dragstart', pauseFollow);
+    nav3d.map.on('rotatestart', pauseFollow);
+    nav3d.map.on('pitchstart', pauseFollow);
+    nav3d.map.on('rotate', refreshNavArrow);
+    const arrowEl = document.createElement('div');
+    arrowEl.className = 'nav3d-arrow';
+    arrowEl.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+      '<path d="M50 8 L88 88 L50 68 L12 88 Z" fill="#1a73e8"/></svg>';
+    nav3d.arrow = new maplibregl.Marker({ element: arrowEl, anchor: 'center' })
+      .setLngLat(start).addTo(nav3d.map);
+    return true;
+  } catch (e) { nav3d.map = null; return false; }
+}
+function drawNav3dRoute(proj) {
+  if (!nav3d.map || !nav3d.ready || !nav.geom) return;
+  const splitAt = proj ? proj.seg : 0;
+  const done = nav.geom.slice(0, splitAt + 1);
+  const left = nav.geom.slice(splitAt);
+  const set = (id, coords) => {
+    const src = nav3d.map.getSource(id);
+    if (src) src.setData({ type: 'Feature',
+      geometry: { type: 'LineString', coordinates: coords.length > 1 ? coords : [] } });
+  };
+  set('route-done', done);
+  set('route-left', left);
+}
+function refreshNav3dMarkers() {
+  if (!nav3d.map) return;
+  nav3d.markers.forEach((m) => m.remove());
+  nav3d.markers = [];
+  nav.targets.forEach((stopIdx, pos) => {
+    const el = document.createElement('div');
+    el.className = 'nav3d-visit' + (pos < nav.next ? ' done' : pos === nav.next ? ' next' : '');
+    el.textContent = pos < nav.next ? '✓' : String(visitRank[stopIdx]);
+    const st = stops[stopIdx];
+    nav3d.markers.push(new maplibregl.Marker({ element: el, anchor: 'center' })
+      .setLngLat([st.snap.lon, st.snap.lat]).addTo(nav3d.map));
+  });
+}
+function updateNav3dBar(distToNext, distLeft) {
+  if (!nav3d.active) return;
+  const stopIdx = nav.targets[nav.next];
+  const name = stopIdx != null
+    ? (AlexRoute.edgeName(graph, stops[stopIdx].snap.edge) || 'نقطة على الخريطة') : '';
+  document.getElementById('nav3d-next').innerHTML = '';
+  const title = document.createElement('span');
+  title.textContent = stopIdx != null ? `الزيارة ${visitRank[stopIdx]} — ${name}` : 'تم التوصيل ✓';
+  const sub = document.createElement('small');
+  sub.textContent = stopIdx != null ? `باقي ${fmtDistance(distToNext)} للمحطة` : 'كل المحطات اتسلمت.';
+  document.getElementById('nav3d-next').append(title, sub);
+  document.getElementById('nav3d-distance').textContent = stopIdx != null
+    ? fmtDistance(distLeft) : '✓';
+  document.getElementById('nav3d-sub').textContent = stopIdx != null
+    ? 'المسافة المتبقية للإجمالي' : 'كل المحطات اتسلمت.';
+}
+function updateNav3dFix(lat, lon) {
+  if (!nav3d.active || !nav3d.map) return;
+  // Current street from Ammar's network (nearest edge name).
+  const streetEl = document.getElementById('nav3d-street');
+  const snap = graph ? AlexRoute.snap(graph, lon, lat) : null;
+  const street = snap ? AlexRoute.edgeName(graph, snap.edge) : null;
+  streetEl.hidden = !street;
+  if (street) streetEl.textContent = street;
+  if (nav3d.arrow) nav3d.arrow.setLngLat([lon, lat]);
+  if (nav3d.follow) applyNav3dCamera(lat, lon, 900);
+}
+function showNav3d() {
+  nav3d.active = true;
+  nav3d.follow = true;
+  document.getElementById('nav3d').hidden = false;
+  document.getElementById('nav-bar').hidden = true;
+  document.getElementById('panel').style.display = 'none';
+  document.getElementById('searchbar').style.display = 'none';
+  document.getElementById('locate').style.display = 'none';
+  const rc = document.getElementById('nav3d-recenter');
+  rc.classList.remove('needs-recenter');
+  rc.textContent = '◎ موقعي';
+  refreshBearingBtn();
+  syncNavBasemapSelect();
+  refreshPitchBtn();
+  if (nav3d.map) {
+    nav3d.map.resize();
+    const c = lastFix ? [lastFix.lon, lastFix.lat] : nav.geom[0];
+    if (nav3d.appliedBasemapName !== currentBasemapName) setNavBasemap(currentBasemapName);
+    nav3d.map.jumpTo({ center: c, zoom: 17.5, pitch: nav3d.pitch,
+      bearing: headingUp && lastHeading != null ? lastHeading : 0,
+      padding: { top: 90, bottom: 300, left: 0, right: 0 } });
+    if (nav3d.arrow) nav3d.arrow.setLngLat(c);
+  }
+  refreshNav3dMarkers();
+  drawNav3dRoute(null);
+}
+function hideNav3d() {
+  nav3d.active = false;
+  document.getElementById('nav3d').hidden = true;
+  document.getElementById('searchbar').style.display = '';
+  document.getElementById('locate').style.display = '';
+}
+document.getElementById('nav3d-exit').addEventListener('click', () => stopNav());
+document.getElementById('nav3d-delivered').addEventListener('click', () => advanceNav());
+document.getElementById('nav3d-recenter').addEventListener('click', (ev) => {
+  nav3d.follow = true;
+  ev.currentTarget.classList.remove('needs-recenter');
+  ev.currentTarget.textContent = '◎ موقعي';
+  if (lastFix) applyNav3dCamera(lastFix.lat, lastFix.lon, 600);
+  else if (nav.geom && nav.geom[0]) applyNav3dCamera(nav.geom[0][1], nav.geom[0][0], 600);
+});
+// 3D/2D toggle: same basemap, pitch animates 60 <-> 0.
+function refreshPitchBtn() {
+  const b = document.getElementById('nav3d-pitch');
+  if (!b) return;
+  const is3d = nav3d.pitch > 0;
+  b.textContent = is3d ? '3D' : '2D';
+  b.setAttribute('aria-pressed', String(is3d));
+}
+document.getElementById('nav3d-pitch').addEventListener('click', () => {
+  nav3d.pitch = nav3d.pitch > 0 ? 0 : 60;
+  refreshPitchBtn();
+  if (nav3d.map) nav3d.map.easeTo({ pitch: nav3d.pitch, duration: 600, essential: true });
+});
+// Basemap switcher inside navigation: switching here also switches the
+// planning basemap, so both views always show the same map.
+(function initNavBasemapSelect() {
+  const sel = document.getElementById('nav3d-basemap');
+  Object.keys(BASEMAP_DEFS).forEach((name) => {
+    const opt = document.createElement('option');
+    opt.value = name; opt.textContent = name;
+    sel.appendChild(opt);
+  });
+  sel.value = currentBasemapName;
+  sel.addEventListener('change', () => {
+    setPlanningBasemap(sel.value);
+    setNavBasemap(sel.value);
+  });
+})();
+document.getElementById('nav3d-bearing').addEventListener('click', () => {
+  headingUp = !headingUp;
+  refreshBearingBtn();
+  if (lastFix) updateNav3dFix(lastFix.lat, lastFix.lon);
+});
+
+
 async function startNav() {
   if (!lastResult) return;
+  enableCompass(); // from this tap: iOS compass permission if needed
   if (!startWatch()) return;
   nav.active = true;
   nav.targets = [...lastResult.order];
   nav.next = 0;
   nav.geom = lastResult.geometry;
   nav.cum = routeCumulative(nav.geom);
+  resetGuide(lastResult.legs, lastResult.legs.map((_, k) => k + 2));
+  syncGuideVoiceBtns();
   nav.offCount = 0; nav.lastReroute = 0;
   headingUp = true;
   refreshBearingBtn();
@@ -1343,8 +2220,13 @@ async function startNav() {
   applyHeading();
   followMe = true;
   document.getElementById('locate').classList.add('following');
-  document.getElementById('nav-bar').hidden = false;
-  document.getElementById('panel').style.display = 'none';
+  if (initNav3d()) {
+    showNav3d();
+  } else {
+    document.getElementById('nav-bar').hidden = false;
+    document.getElementById('panel').style.display = 'none';
+    statusEl.textContent = 'وضع 3D غير متاح على الجهاز ده، الملاحة شغالة بالخريطة العادية.';
+  }
   if (lastFix) map.setView([lastFix.lat, lastFix.lon], 17);
   else statusEl.textContent = 'جاري تحديد موقعك…';
   drawNavRoute(null);
@@ -1354,6 +2236,8 @@ async function startNav() {
 }
 function stopNav() {
   nav.active = false;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  hideNav3d();
   animateBearingTo(0);
   document.getElementById('nav-bar').hidden = true;
   document.getElementById('panel').style.display = '';
@@ -1365,6 +2249,8 @@ function stopNav() {
 document.getElementById('start-nav').addEventListener('click', startNav);
 document.getElementById('nav-delivered').addEventListener('click', advanceNav);
 document.getElementById('nav-stop').addEventListener('click', stopNav);
+document.getElementById('nav-voice').addEventListener('click', toggleGuideVoice);
+document.getElementById('nav3d-voice').addEventListener('click', toggleGuideVoice);
 document.getElementById('nav-bearing').addEventListener('click', () => {
   headingUp = !headingUp;
   refreshBearingBtn();
@@ -1376,7 +2262,7 @@ document.getElementById('nav-bearing').addEventListener('click', () => {
 
 // --- Mobile bottom sheet (peek / half / full) ---
 const panelEl = document.getElementById('panel');
-const SHEET_STATES = { peek: 22, half: 45, full: 85 }; // dvh
+const SHEET_STATES = { mini: 18, peek: 18, half: 45, full: 80 }; // dvh — peek/medium/large
 function setSheet(state) {
   if (!SHEET_STATES[state]) return;
   panelEl.dataset.sheet = state;
@@ -1401,7 +2287,7 @@ document.getElementById('calc-peek').addEventListener('click', () => calcBtn.cli
     if (startY === null) return;
     const dy = startY - ev.clientY;
     if (Math.abs(dy) > 6) moved = true;
-    const h = Math.min(88 * vh(), Math.max(14 * vh(), startH + dy));
+    const h = Math.min(82 * vh(), Math.max(16 * vh(), startH + dy));
     document.documentElement.style.setProperty('--sheet-h', (h / vh()) + 'dvh');
   }
   function onUp(ev) {
@@ -1409,7 +2295,7 @@ document.getElementById('calc-peek').addEventListener('click', () => calcBtn.cli
     panelEl.classList.remove('dragging');
     const hDvh = panelEl.getBoundingClientRect().height / vh();
     if (!moved) {
-      setSheet(panelEl.dataset.sheet === 'peek' ? 'half' : 'peek');
+      setSheet(panelEl.dataset.sheet === 'full' ? 'peek' : panelEl.dataset.sheet === 'half' ? 'full' : 'half');
     } else {
       const nearest = Object.entries(SHEET_STATES)
         .sort((a, b) => Math.abs(a[1] - hDvh) - Math.abs(b[1] - hDvh))[0][0];
@@ -1434,8 +2320,144 @@ loadGraph().catch(err => {
 });
 
 </script>
+
 <script>
-if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{});});}
+/* map-1 «خرائط هادية» UI glue only: chips switch the sheet content
+   (المحطات / النتيجة / روابط Google), count badges, big distance,
+   Citymapper leg strip, basemap menu, search shortcut.
+   Routing/nav logic above untouched. */
+(function () {
+  'use strict';
+  var body = document.body;
+  var panel = document.getElementById('panel');
+  var stopsEl = document.getElementById('stops');
+  var resultEl = document.getElementById('result');
+  var chips = {
+    stops: document.getElementById('panel-toggle'),
+    result: document.getElementById('chip-result'),
+    google: document.getElementById('chip-google')
+  };
+  function setTab(tab) {
+    body.dataset.tab = tab;
+    body.classList.remove('panel-closed');
+    Object.keys(chips).forEach(function (k) {
+      chips[k].setAttribute('aria-selected', String(k === tab));
+    });
+    panel.querySelector('.sheet-scroll').scrollTop = 0;
+  }
+  chips.stops.addEventListener('click', function () { setTab('stops'); });
+  chips.result.addEventListener('click', function () { setTab('result'); });
+  chips.google.addEventListener('click', function () { setTab('google'); });
+  document.getElementById('google-btn').addEventListener('click', function () {
+    var open = body.dataset.tab !== 'google';
+    if (open) setTab('google');
+    this.setAttribute('aria-expanded', String(open));
+  });
+  document.getElementById('panel-close').addEventListener('click', function () {
+    if (window.innerWidth >= 820) body.classList.add('panel-closed');
+    else if (typeof setSheet === 'function') setSheet('peek');
+  });
+  document.getElementById('fab-3d').addEventListener('click', function () {
+    if (!resultEl.hidden) document.getElementById('start-nav').click();
+    else {
+      setTab('stops');
+      document.getElementById('status').textContent =
+        'ضيف محطتين على الأقل واحسب المسار الأول، وبعدها دوس 3D لبدء الملاحة.';
+    }
+  });
+
+  var prevCount = 0;
+  function syncCount() {
+    var n = stopsEl.children.length;
+    document.getElementById('panel-toggle-count').textContent = String(n);
+    document.getElementById('panel-count').textContent = String(n);
+    prevCount = n;
+  }
+  new MutationObserver(syncCount).observe(stopsEl, { childList: true });
+  syncCount();
+
+  function buildLegStrip() {
+    var strip = document.getElementById('leg-strip');
+    strip.replaceChildren();
+    var legs = document.getElementById('legs').children;
+    for (var i = 0; i < legs.length; i++) {
+      if (i) {
+        var link = document.createElement('span');
+        link.className = 'leg-link'; link.setAttribute('aria-hidden', 'true');
+        strip.append(link);
+      }
+      var text = legs[i].textContent;
+      var pill = document.createElement('span');
+      pill.className = 'leg-pill';
+      var from = document.createElement('span');
+      from.className = 'n'; from.textContent = String(i + 1);
+      var to = document.createElement('span');
+      to.className = 'n'; to.textContent = String(i + 2);
+      var d = document.createElement('span');
+      d.className = 'd';
+      d.textContent = text.indexOf(':') >= 0 ? text.split(':').slice(1).join(':').trim() : text;
+      pill.append(from, document.createTextNode('←'), to, d);
+      strip.append(pill);
+    }
+  }
+  function bigTotals() {
+    var totals = document.getElementById('totals');
+    var m = totals.textContent.match(/:\s*([^·]+)·\s*(.+)$/);
+    if (!m) return;
+    var big = document.createElement('span');
+    big.className = 'big'; big.textContent = m[1].trim();
+    var small = document.createElement('span');
+    small.className = 'small';
+    small.textContent = 'وقت تقديري بدون زحمة: ' +
+      m[2].replace(/^وقت تقديري بدون زحمة:\s*/, '').trim();
+    totals.replaceChildren(big, small);
+  }
+
+  new MutationObserver(function () {
+    var has = !resultEl.hidden;
+    chips.result.disabled = !has;
+    chips.google.disabled = !has;
+    document.getElementById('fab-3d').classList.toggle('ready', has);
+    if (has) {
+      var visits = document.getElementById('visit-order').children.length;
+      document.getElementById('summary-visits').textContent = visits + ' زيارات';
+      buildLegStrip();
+      bigTotals();
+      setTab('result');
+    } else if (body.dataset.tab !== 'stops') {
+      setTab('stops');
+    }
+  }).observe(resultEl, { attributes: true, attributeFilter: ['hidden'] });
+
+  document.getElementById('basemap-btn').addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    var lc = document.querySelector('.leaflet-control-layers');
+    if (lc) lc.classList.toggle('leaflet-control-layers-expanded');
+  });
+  document.addEventListener('click', function (ev) {
+    var lc = document.querySelector('.leaflet-control-layers');
+    if (lc && lc.classList.contains('leaflet-control-layers-expanded') &&
+        !lc.contains(ev.target)) lc.classList.remove('leaflet-control-layers-expanded');
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+      ev.preventDefault();
+      document.getElementById('search').focus();
+    }
+  });
+
+  function syncNav() {
+    var on = !document.getElementById('nav-bar').hidden ||
+             !document.getElementById('nav3d').hidden;
+    body.classList.toggle('nav-on', on);
+  }
+  ['nav-bar', 'nav3d'].forEach(function (id) {
+    new MutationObserver(syncNav).observe(document.getElementById(id),
+      { attributes: true, attributeFilter: ['hidden'] });
+  });
+  syncNav();
+})();
 </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-const CACHE="engazny-pwa-v2";
+const CACHE="engazny-pwa-v3";
 const CORE=["./","./index.html","./manifest.webmanifest","./icon.svg",
 "./graph-1.js","./graph-2.js","./graph-3.js","./graph-4.js","./graph-5.js","./graph-6.js","./graph-7.js",
 "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css","https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"];
