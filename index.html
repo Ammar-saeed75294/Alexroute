@@ -1033,19 +1033,20 @@ const map = L.map('map', {
 }).setView([31.215, 29.93], 12);
 
 // Basemap is display-only (routing runs on Ammar's network). Several
-// providers because OSM tiles sometimes hang; Esri Street is the default,
-// like his Omayed site. If a provider keeps failing, fall back automatically.
+// providers because OSM tiles sometimes hang; OpenStreetMap is the
+// default on open (Ammar's choice), Esri Street stays as alternative.
+// If a provider keeps failing, fall back automatically.
 // One definition per basemap, shared by planning (Leaflet) and 3D
 // navigation (MapLibre raster): whichever basemap Ammar picks in planning
 // is the one that tilts into 3D — each basemap has its own 3D, no forced
 // satellite imagery. labelsTiles only where the base has no labels itself.
 const BASEMAP_DEFS = {
-  'شوارع Esri': { maxZoom: 19,
-    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'],
-    attribution: 'Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors' },
   'OpenStreetMap': { maxZoom: 19,
     tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
+  'شوارع Esri': { maxZoom: 19,
+    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'],
+    attribution: 'Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors' }
 };
 const basemaps = {};
 Object.entries(BASEMAP_DEFS).forEach(([name, def]) => {
@@ -1053,7 +1054,7 @@ Object.entries(BASEMAP_DEFS).forEach(([name, def]) => {
     { maxZoom: def.maxZoom, keepBuffer: 4, updateWhenZooming: false,
       subdomains: 'abc', attribution: def.attribution });
 });
-let currentBasemapName = 'شوارع Esri';
+let currentBasemapName = 'OpenStreetMap';
 let currentBasemap = basemaps[currentBasemapName].addTo(map);
 L.control.layers(basemaps, null, { position: 'topleft' }).addTo(map);
 map.on('baselayerchange', (e) => {
