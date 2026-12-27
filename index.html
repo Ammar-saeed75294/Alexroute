@@ -340,7 +340,7 @@ body.nav-on #topbar,body.nav-on #panel,body.nav-on #status,body.nav-on .fab-stac
     <div id="searchbar" role="search">
       <span class="search-icon" aria-hidden="true">⌕</span>
       <input id="search" type="search" autocomplete="off"
-             placeholder="ابحث عن شارع في إسكندرية…" aria-label="ابحث عن شارع">
+             placeholder="ابحث عن شارع أو منطقة في إسكندرية…" aria-label="ابحث عن شارع أو منطقة">
       <span class="search-kbd" aria-hidden="true">/</span>
       <ul id="search-results" hidden></ul>
     </div>
@@ -997,22 +997,6 @@ const BASEMAP_DEFS = {
   'شوارع Esri': { maxZoom: 19,
     tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'],
     attribution: 'Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors' },
-  'صور جوية Esri': { maxZoom: 19,
-    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-    labelsTiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}'],
-    attribution: 'Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics' },
-  'فاتحة Esri': { maxZoom: 19,
-    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}'],
-    labelsTiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}'],
-    attribution: 'Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors' },
-  'OpenTopoMap': { maxZoom: 17,
-    tiles: ['https://a.tile.opentopomap.org/{z}/{x}/{y}.png',
-            'https://b.tile.opentopomap.org/{z}/{x}/{y}.png',
-            'https://c.tile.opentopomap.org/{z}/{x}/{y}.png'],
-    attribution: 'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' },
-  'طبوغرافية Esri': { maxZoom: 19,
-    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'],
-    attribution: 'Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors' },
   'OpenStreetMap': { maxZoom: 19,
     tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }
@@ -1041,8 +1025,8 @@ Object.values(basemaps).forEach((layer) => layer.on('tileerror', () => {
   if (layer !== currentBasemap) return;
   tileErrors += 1;
   if (tileErrors === 8) {
-    const fallback = layer === basemaps['فاتحة Esri']
-      ? basemaps['شوارع Esri'] : basemaps['فاتحة Esri'];
+    const fallback = layer === basemaps['OpenStreetMap']
+      ? basemaps['شوارع Esri'] : basemaps['OpenStreetMap'];
     map.removeLayer(layer);
     currentBasemap = fallback.addTo(map);
     currentBasemapName = Object.keys(basemaps).find((k) => basemaps[k] === fallback);
@@ -1470,8 +1454,12 @@ document.getElementById('google-btn').addEventListener('click', () => {
     .scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
-// --- Street search over Ammar's own network names (no external geocoder) ---
+// --- Search: streets from Ammar's own network + areas/places via
+// Nominatim (bounded to Alexandria). A search result only zooms the map
+// and drops a temporary highlight — it NEVER adds a stop. Ammar taps
+// the map himself if he wants a point there. ---
 let nameBestEdge = null;
+let searchHighlight = null;
 function normalizeArabic(t) {
   return t.toLowerCase().replace(/[ً-ٰٟ]/g, '')
     .replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
@@ -1487,35 +1475,76 @@ function buildNameIndex() {
     }
   }
 }
+function zoomToSearchResult(lat, lon, zoom, label) {
+  map.setView([lat, lon], zoom);
+  if (searchHighlight) map.removeLayer(searchHighlight);
+  searchHighlight = L.circleMarker([lat, lon], {
+    radius: 14, color: '#e8590c', weight: 3,
+    fillColor: '#e8590c', fillOpacity: 0.18, interactive: false
+  }).addTo(map);
+  statusEl.textContent = label + ' — دي نتيجة بحث بس ومش نقطة توصيل. دوس على الخريطة لو عايز تزود نقطة هنا.';
+  searchResultsEl.hidden = true;
+  searchEl.value = '';
+}
 const searchEl = document.getElementById('search');
 const searchResultsEl = document.getElementById('search-results');
+let searchTimer = null, searchAbort = null, searchSeq = 0;
+function addSearchItem(label, onPick) {
+  const li = document.createElement('li');
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = label;
+  b.addEventListener('click', onPick);
+  li.append(b); searchResultsEl.append(li);
+}
 searchEl.addEventListener('input', () => {
-  const q = normalizeArabic(searchEl.value);
+  const raw = searchEl.value.trim();
+  const q = normalizeArabic(raw);
+  const seq = ++searchSeq;
+  if (searchTimer) clearTimeout(searchTimer);
+  if (searchAbort) searchAbort.abort();
   searchResultsEl.replaceChildren();
-  if (!graph || q.length < 2) { searchResultsEl.hidden = true; return; }
-  if (!nameBestEdge) buildNameIndex();
-  const hits = [];
-  graph.meta.names.forEach((name, i) => {
-    const n = normalizeArabic(name);
-    if (n.includes(q)) hits.push({ name, idx: i + 1, starts: n.startsWith(q) });
-  });
-  hits.sort((a, b) => (b.starts - a.starts) || a.name.length - b.name.length);
-  hits.slice(0, 8).forEach(({ name, idx }) => {
-    const li = document.createElement('li');
-    const b = document.createElement('button');
-    b.type = 'button'; b.textContent = name;
-    b.addEventListener('click', () => {
-      const e = nameBestEdge.get(idx);
-      const mid = graph.geomOff[e] + Math.floor(graph.edgeGeomCnt[e] / 2);
-      const lon = graph.geomLon[mid], lat = graph.geomLat[mid];
-      map.setView([lat, lon], Math.max(map.getZoom(), 15));
-      map.fire('click', { latlng: L.latLng(lat, lon) });
-      searchResultsEl.hidden = true;
-      searchEl.value = '';
+  if (q.length < 2) { searchResultsEl.hidden = true; return; }
+  // Local street names from his network (instant, offline).
+  if (graph) {
+    if (!nameBestEdge) buildNameIndex();
+    const hits = [];
+    graph.meta.names.forEach((name, i) => {
+      const n = normalizeArabic(name);
+      if (n.includes(q)) hits.push({ name, idx: i + 1, starts: n.startsWith(q) });
     });
-    li.append(b); searchResultsEl.append(li);
-  });
-  searchResultsEl.hidden = hits.length === 0;
+    hits.sort((a, b) => (b.starts - a.starts) || a.name.length - b.name.length);
+    hits.slice(0, 6).forEach(({ name, idx }) => {
+      addSearchItem(name, () => {
+        const e = nameBestEdge.get(idx);
+        const mid = graph.geomOff[e] + Math.floor(graph.edgeGeomCnt[e] / 2);
+        zoomToSearchResult(graph.geomLat[mid], graph.geomLon[mid],
+          Math.max(map.getZoom(), 16), name);
+      });
+    });
+  }
+  searchResultsEl.hidden = searchResultsEl.children.length === 0;
+  // Areas/districts/places via Nominatim, bounded to Alexandria.
+  searchTimer = setTimeout(async () => {
+    try {
+      searchAbort = new AbortController();
+      const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5'
+        + '&accept-language=ar&countrycodes=eg&bounded=1'
+        + '&viewbox=29.55,31.35,30.15,30.95'
+        + '&q=' + encodeURIComponent(raw + '، الإسكندرية، مصر');
+      const res = await fetch(url, { signal: searchAbort.signal });
+      if (!res.ok || seq !== searchSeq) return;
+      const places = await res.json();
+      if (seq !== searchSeq) return;
+      places.forEach((p) => {
+        const short = p.display_name.split(',').slice(0, 2).join('،');
+        const areaTypes = ['administrative','neighbourhood','suburb','village','locality','city_district','quarter'];
+        const zoom = areaTypes.includes(p.type) ? 14 : 16;
+        addSearchItem('📍 ' + short, () =>
+          zoomToSearchResult(parseFloat(p.lat), parseFloat(p.lon), zoom, short));
+      });
+      if (places.length) searchResultsEl.hidden = false;
+    } catch (err) { /* offline/aborted: local street results still shown */ }
+  }, 450);
 });
 document.addEventListener('click', (ev) => {
   if (!document.getElementById('searchbar').contains(ev.target)) {
