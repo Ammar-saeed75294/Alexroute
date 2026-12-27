@@ -45,9 +45,10 @@ button:active{transform:scale(.98)}
 .search-row{display:flex;align-items:center;gap:8px}
 .brand{flex:0 0 auto;display:flex;align-items:center;gap:5px;height:48px;padding:0 14px;
   background:var(--sheet);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
-  border-radius:999px;box-shadow:var(--shadow)}
+  border:0;border-radius:999px;box-shadow:var(--shadow);font:inherit;color:inherit;cursor:pointer}
 .brand-mark{color:var(--brand);font-size:17px}
-h1{font-size:16px;font-weight:800;margin:0;letter-spacing:-.01em}
+.brand-name{font-size:16px;font-weight:800;letter-spacing:-.01em}
+.brand-info{color:var(--muted);font-size:13px;line-height:1}
 #searchbar{position:relative;flex:1 1 auto;display:flex;align-items:center;gap:8px;
   height:48px;padding:0 16px;background:var(--sheet);
   backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
@@ -159,6 +160,22 @@ body[data-tab="google"] #tab-stops,body[data-tab="google"] #result{display:none!
 #add-stop-confirm button{min-height:50px;border-radius:999px;border:1px solid var(--line);
   background:var(--card);font-size:15px;font-weight:800}
 #add-stop-confirm #confirm-add-stop{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* About card: tap brand name */
+#about-card{border:0;border-radius:24px;padding:24px 22px 20px;width:min(92vw,360px);
+  background:var(--card);color:var(--ink);box-shadow:0 18px 50px rgba(38,41,46,.35);text-align:center}
+#about-card::backdrop{background:rgba(38,41,46,.45)}
+#about-card .about-logo{width:76px;height:76px;border-radius:20px;display:block;margin:0 auto 12px}
+#about-card h2{margin:0;font-size:21px;font-weight:900}
+#about-card .about-title{margin:3px 0 0;font-size:13.5px;font-weight:700;color:var(--brand-dark)}
+#about-card .about-desc{margin:12px 0 16px;font-size:14.5px;line-height:1.85;color:var(--muted);font-weight:600}
+#about-card .about-links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#about-card .about-links a{display:flex;align-items:center;justify-content:center;min-height:46px;
+  border-radius:999px;border:1px solid var(--line);background:var(--card);
+  font-size:14.5px;font-weight:800;color:var(--ink);text-decoration:none}
+#about-card .about-links a.about-wa{background:#1f9d4d;border-color:#1f9d4d;color:#fff}
+#about-card #about-close{margin-top:14px;min-height:44px;padding:0 26px;border-radius:999px;
+  border:1px solid var(--line);background:transparent;font-size:14.5px;font-weight:800;color:var(--muted)}
 
 /* Result: big distance first, Citymapper chained leg strip */
 .summary-head{display:flex;align-items:center;gap:8px}
@@ -333,10 +350,12 @@ body.nav-on #topbar,body.nav-on #panel,body.nav-on #status,body.nav-on .fab-stac
 
 <header id="topbar">
   <div class="search-row">
-    <div class="brand">
+    <button type="button" class="brand" id="brand-btn" aria-haspopup="dialog"
+            aria-label="إنجزني — عن المشروع وصاحبه">
       <span class="brand-mark" aria-hidden="true">⚡</span>
-      <h1>إنجزني</h1>
-    </div>
+      <span class="brand-name">إنجزني</span>
+      <span class="brand-info" aria-hidden="true">ⓘ</span>
+    </button>
     <div id="searchbar" role="search">
       <span class="search-icon" aria-hidden="true">⌕</span>
       <input id="search" type="search" autocomplete="off"
@@ -416,6 +435,23 @@ body.nav-on #topbar,body.nav-on #panel,body.nav-on #status,body.nav-on .fab-stac
     <button type="button" id="cancel-add-stop">لا، إلغاء</button>
   </div>
 </dialog>
+
+<dialog id="about-card" aria-labelledby="about-name">
+  <img class="about-logo" src="./icon.svg" alt="لوجو إنجزني" width="76" height="76">
+  <h2 id="about-name">عمار سعيد</h2>
+  <p class="about-title" dir="ltr">GIS Specialist · GIS Developer</p>
+  <p class="about-desc"><strong>إنجزني</strong> مخطط مسارات توصيل في إسكندرية،
+  بيحسب أقصر مسافة على شبكة طرق إسكندرية ويرتب زيارات التوصيل مع عودة للمخزن.
+  صممه وطوّره عمار سعيد.</p>
+  <div class="about-links">
+    <a class="about-wa" href="https://wa.me/201201782728" target="_blank" rel="noopener">واتساب</a>
+    <a href="mailto:amaarpop838@gmail.com">الإيميل</a>
+    <a href="https://www.linkedin.com/in/ammar-saeed-15669a173/" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://ammar-saeed75294.github.io/" target="_blank" rel="noopener">البورتفوليو</a>
+  </div>
+  <button type="button" id="about-close">إغلاق</button>
+</dialog>
+
 
 <section id="panel" data-sheet="peek" aria-label="لوحة التخطيط">
   <div class="panel-grab" aria-hidden="true"></div>
@@ -2721,6 +2757,25 @@ loadGraph().catch(err => {
 <script>
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{});});}
 window.addEventListener("error",function(e){var el=document.getElementById("status");if(el&&el.textContent.indexOf("تحميل شبكة")>=0)el.textContent="حصل خطأ في التحميل: "+(e.message||"غير معروف")+" — حدّث الصفحة، ولو استمر ابعت سكرين شوت.";});
+</script>
+<script>
+(function () {
+  var btn = document.getElementById('brand-btn');
+  var dlg = document.getElementById('about-card');
+  if (!btn || !dlg) return;
+  btn.addEventListener('click', function () {
+    if (typeof dlg.showModal === 'function') dlg.showModal();
+    else dlg.setAttribute('open', '');
+  });
+  document.getElementById('about-close').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (ev) { if (ev.target === dlg) dlg.close(); });
+  var standalone = window.navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  if (standalone) {
+    var links = dlg.querySelectorAll('a[target="_blank"]');
+    for (var i = 0; i < links.length; i++) links[i].removeAttribute('target');
+  }
+})();
 </script>
 </body>
 </html>
