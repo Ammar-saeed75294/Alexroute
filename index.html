@@ -1967,6 +1967,7 @@ function setMyMarker(lat, lon, heading) {
   }
 }
 
+let autoCenterPending = false; // center once on first automatic fix
 function onFix(pos) {
   const { latitude: lat, longitude: lon, accuracy, heading, speed } = pos.coords;
   lastFix = { lat, lon, accuracy, heading, speed, at: Date.now() };
@@ -1975,14 +1976,19 @@ function onFix(pos) {
   if (!accCircle) accCircle = L.circle([lat, lon], { radius: accuracy || 0,
     color: '#1a73e8', weight: 1, fillColor: '#1a73e8', fillOpacity: 0.12 }).addTo(map);
   else { accCircle.setLatLng([lat, lon]); accCircle.setRadius(accuracy || 0); }
-  if (followMe) map.panTo([lat, lon], { animate: true, duration: 0.8 });
+  if (autoCenterPending && !nav.active) {
+    autoCenterPending = false;
+    map.setView([lat, lon], Math.max(map.getZoom(), 16));
+    if (graph) statusEl.textContent = 'تم تحديد موقعك. دوس على الخريطة لإضافة محطة.';
+  } else if (followMe) map.panTo([lat, lon], { animate: true, duration: 0.8 });
   if (nav.active) navProgress(lat, lon);
   if (nav3d.active) updateNav3dFix(lat, lon);
 }
 function onFixError(err) {
+  autoCenterPending = false;
   statusEl.textContent = err.code === 1
-    ? 'إذن الموقع مرفوض. فعّله من إعدادات المتصفح.'
-    : 'تعذر تحديد موقعك.';
+    ? 'إذن الموقع مرفوض. فعّله من إعدادات المتصفح، أو دوس زرار موقعي للمحاولة تاني.'
+    : 'تعذر تحديد موقعك. دوس زرار موقعي للمحاولة تاني.';
   if (nav.active) document.getElementById('nav-remaining').textContent = statusEl.textContent;
 }
 function startWatch() {
@@ -2004,6 +2010,11 @@ document.getElementById('locate').addEventListener('click', () => {
   if (lastFix) map.setView([lastFix.lat, lastFix.lon], Math.max(map.getZoom(), 16));
   else statusEl.textContent = 'جاري تحديد موقعك…';
 });
+// Automatic location on open: request permission (first time), show marker,
+// center once on first fix; marker keeps updating, panning stays user's.
+autoCenterPending = true;
+if (startWatch()) statusEl.textContent = 'جاري تحديد موقعك…';
+else autoCenterPending = false;
 
 function navTargetsLeft() { return nav.targets.slice(nav.next); }
 // Index in nav.geom where each leg ends (same de-dup as routeStops geometry).
