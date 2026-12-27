@@ -3,131 +3,153 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AlexRoute | مسارات إسكندرية</title>
+<title>انجزني ⚡</title>
+<meta name="theme-color" content="#121418">
+<meta name="description" content="انجزني: رتّب محطات التوصيل في إسكندرية واحسب أقصر مسافة بينها بترتيب الزيارة.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root {
-  --ink: #22332e;
-  --muted: #5c6f68;
-  --sage: #7fa08f;
-  --deep: #2e5e4e;
-  --panel: #eef3f0;
-  --card: #f7faf8;
-  --line: #cfddd4;
-  --accent: #1a73e8;
+:root{
+  --ink:#1c1e21; --muted:#65676b; --line:#e4e6eb; --bg:#f0f2f5;
+  --card:#fff; --brand:#f76707; --brand-dark:#e8590c; --blue:#1a73e8; --green:#2b8a3e;
+  --radius:12px; --shadow:0 1px 4px rgba(0,0,0,.18);
 }
-* { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; color: var(--ink); }
-#map { position: fixed; inset: 0; background: #dfe8e2; }
-#panel {
-  position: fixed; z-index: 1000; inset-inline: 0; bottom: 0;
-  max-height: 58dvh; overflow-y: auto;
-  background: var(--panel); border-top: 1px solid var(--line);
-  border-radius: 18px 18px 0 0; padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
-  box-shadow: 0 -6px 24px rgba(34, 51, 46, .18);
-}
-@media (min-width: 820px) {
-  #panel {
-    inset-inline: auto; inset-inline-start: 16px; bottom: 16px; top: 16px;
-    width: 380px; max-height: none; border-radius: 18px; border: 1px solid var(--line);
-  }
-}
-h1 { font-size: 22px; margin: 0; color: var(--deep); }
-h1 span { font-size: 16px; color: var(--muted); font-weight: 600; }
-#status { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
-.hint { font-size: 14px; line-height: 1.6; margin: 12px 0 8px; }
-#empty { color: var(--muted); font-size: 14px; }
-#stops { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
-#stops li {
-  display: flex; align-items: center; gap: 8px;
-  background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px;
-}
-.badge {
-  flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
-  background: var(--deep); color: #fff; display: grid; place-items: center; font-weight: 700;
-}
-.stop-name { flex: 1; font-size: 14px; line-height: 1.45; }
-.stop-name small { display: block; color: var(--muted); }
-.stop-btn {
-  min-width: 40px; min-height: 40px; border: 1px solid var(--line); border-radius: 10px;
-  background: #fff; color: var(--ink); font-size: 16px; cursor: pointer;
-}
-.controls { display: grid; gap: 12px; margin-top: 12px; }
-.segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.segmented button, .actions button {
-  min-height: 48px; border-radius: 12px; border: 1px solid var(--line);
-  background: var(--card); color: var(--ink); font-size: 15px; font-weight: 600; cursor: pointer;
-}
-.segmented button.active { background: var(--deep); color: #fff; border-color: var(--deep); }
-.check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.55; }
-.check input { width: 22px; height: 22px; accent-color: var(--deep); flex: 0 0 auto; }
-.actions { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
-.actions .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-.actions .primary:disabled { opacity: .45; cursor: not-allowed; }
-#result { margin-top: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
-#totals { margin: 0 0 8px; font-size: 19px; color: var(--deep); }
-#legs { margin: 0; padding-inline-start: 20px; font-size: 14px; line-height: 1.8; }
-#result h3 { margin: 12px 0 4px; font-size: 15px; }
-#streets { margin: 0; font-size: 14px; line-height: 1.8; color: var(--muted); }
-footer { margin-top: 14px; font-size: 12px; line-height: 1.6; color: var(--muted); }
-.stop-marker {
-  width: 30px; height: 30px; border-radius: 50%; background: var(--deep); color: #fff;
-  border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35);
-  display: grid; place-items: center; font-weight: 700; font-size: 14px;
-}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;color:var(--ink);background:var(--bg);
+  font-family:"Cairo","Segoe UI",Tahoma,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#map{position:fixed;inset:0;background:#e9ecef}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 
-/* Google-Maps-familiar chrome: floating search pill, white sheet, blue route */
-#searchbar {
-  position: fixed; z-index: 1100; top: calc(12px + env(safe-area-inset-top));
-  inset-inline: 12px; max-width: 520px; margin-inline: auto;
-  background: #fff; border-radius: 999px; box-shadow: 0 2px 10px rgba(0,0,0,.28);
-  display: flex; align-items: center; gap: 8px; padding: 0 16px; min-height: 52px;
-}
-@media (min-width: 820px) { #searchbar { inset-inline-start: 412px; inset-inline-end: 16px; margin: 0; } }
-.search-icon { font-size: 22px; color: #5f6368; }
-#search { flex: 1; border: 0; outline: 0; font-size: 16px; background: transparent; color: #202124; min-width: 0; }
-#search-results {
-  position: absolute; top: calc(100% + 6px); inset-inline: 0; margin: 0; padding: 6px;
-  list-style: none; background: #fff; border-radius: 16px; box-shadow: 0 4px 18px rgba(0,0,0,.25);
-  max-height: 45dvh; overflow-y: auto;
-}
-#search-results li button {
-  width: 100%; text-align: start; border: 0; background: transparent; cursor: pointer;
-  padding: 12px 10px; font-size: 15px; border-radius: 10px; color: #202124;
-}
-#search-results li button:hover, #search-results li button:focus { background: #e8f0fe; }
-#locate {
-  position: fixed; z-index: 1100; inset-inline-end: 14px; bottom: calc(58dvh + 14px);
-  width: 48px; height: 48px; border-radius: 50%; border: 0; background: #fff;
-  box-shadow: 0 2px 8px rgba(0,0,0,.3); font-size: 24px; color: #1a73e8; cursor: pointer;
-}
-@media (min-width: 820px) { #locate { bottom: 28px; } }
-#panel { background: #fff; }
-.badge { background: #d93025; }
-.stop-marker { background: #d93025; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); }
-.stop-marker span { transform: rotate(45deg); }
-.segmented button.active { background: #1a73e8; border-color: #1a73e8; }
-.leaflet-control-layers { border-radius: 12px !important; box-shadow: 0 2px 8px rgba(0,0,0,.3) !important; }
+/* Search */
+#searchbar{position:fixed;z-index:1100;top:12px;inset-inline:12px;max-width:520px;margin-inline:auto;
+  background:#fff;border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:8px;padding:0 16px;min-height:50px}
+@media(min-width:820px){#searchbar{inset-inline-start:412px;inset-inline-end:16px;margin:0}}
+.search-icon{font-size:20px;color:var(--muted)}
+#search{flex:1;border:0;outline:0;font-size:16px;background:transparent;color:var(--ink);min-width:0}
+#search-results{position:absolute;top:calc(100% + 6px);inset-inline:0;margin:0;padding:6px;list-style:none;
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  max-height:45dvh;overflow-y:auto}
+#search-results li button{width:100%;text-align:start;border:0;background:transparent;
+  padding:11px 10px;font-size:15px;border-radius:8px;color:var(--ink)}
+#search-results li button:hover{background:#f1f3f5}
 
-#visit-order { margin: 0; padding-inline-start: 22px; font-size: 15px; line-height: 1.9; font-weight: 600; }
-.result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
-.result-actions button { min-height: 50px; border-radius: 999px; border: 1px solid var(--line);
-  background: #fff; color: #1a73e8; font-size: 15px; font-weight: 700; cursor: pointer; padding: 8px; }
-.result-actions button.primary { background: #1a73e8; border-color: #1a73e8; color: #fff; }
-.note { font-size: 13px; color: var(--muted); line-height: 1.6; }
-.badge.visit { background: #1a73e8; }
+/* Locate */
+#locate{position:fixed;z-index:1100;inset-inline-end:14px;bottom:calc(56dvh + 14px);
+  width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;
+  box-shadow:var(--shadow);font-size:22px;color:var(--blue)}
+#locate.following{color:#fff;background:var(--blue);border-color:var(--blue)}
+@media(min-width:820px){#locate{bottom:28px}}
 
-#google-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-#google-links a {
-  display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  min-height: 52px; padding: 10px 14px; border-radius: 14px; text-decoration: none;
-  background: #e8f0fe; color: #174ea6; font-weight: 700; font-size: 15px;
+/* Panel */
+#panel{position:fixed;z-index:1000;inset-inline:0;bottom:0;max-height:56dvh;overflow-y:auto;
+  background:#fff;border-top:1px solid var(--line);border-radius:16px 16px 0 0;
+  padding:10px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgba(0,0,0,.12)}
+@media(min-width:820px){#panel{inset-inline:auto;inset-inline-start:16px;bottom:16px;top:16px;
+  width:380px;max-height:none;border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow)}}
+.panel-grab{width:40px;height:4px;border-radius:99px;background:#ced4da;margin:2px auto 10px}
+@media(min-width:820px){.panel-grab{display:none}}
+.brand{display:flex;align-items:center;gap:6px}
+.brand-mark{color:var(--brand);font-size:22px}
+h1{font-size:22px;font-weight:800;margin:0;color:var(--brand-dark)}
+#status{margin:2px 0 0;color:var(--muted);font-size:13px}
+#empty{color:var(--muted);font-size:14px;margin:14px 0}
+#stops{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}
+#stops li{display:flex;align-items:center;gap:10px;background:#fff;
+  border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px}
+.badge{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:#343a40;color:#fff;
+  display:grid;place-items:center;font-weight:700;font-size:14px}
+.badge.visit{background:var(--brand)}
+.stop-name{flex:1;font-size:14px;line-height:1.45}
+.stop-name small{display:block;color:var(--muted)}
+.stop-btn{min-width:38px;min-height:38px;border:1px solid var(--line);border-radius:8px;
+  background:#fff;color:var(--ink);font-size:15px}
+.controls{display:grid;gap:12px;margin-top:12px}
+.check{display:flex;gap:8px;align-items:center;font-size:14px}
+.check input{width:20px;height:20px;accent-color:var(--brand)}
+.actions{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.actions button,.result-actions button{min-height:48px;border-radius:var(--radius);
+  border:1px solid var(--line);background:#fff;color:var(--ink);font-size:15px;font-weight:600}
+.actions .primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.actions .primary:disabled{opacity:.45;cursor:not-allowed}
+#result{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+#totals{margin:0 0 8px;font-size:18px;font-weight:800}
+#legs{margin:0;padding-inline-start:20px;font-size:14px;line-height:1.8;color:var(--muted)}
+#result h3{margin:14px 0 4px;font-size:14px;font-weight:700}
+#streets{margin:0;font-size:14px;line-height:1.8;color:var(--muted)}
+#visit-order{margin:0;padding-inline-start:22px;font-size:15px;line-height:1.9;font-weight:600}
+.result-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.result-actions .primary{background:var(--brand);border-color:var(--brand);color:#fff}
+#start-nav{width:100%;min-height:54px;margin-top:14px;border:0;border-radius:var(--radius);
+  background:var(--green);color:#fff;font-size:17px;font-weight:800}
+.note{font-size:13px;color:var(--muted);line-height:1.6}
+#google-links{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#google-links a{display:flex;justify-content:space-between;align-items:center;gap:8px;
+  min-height:50px;padding:10px 14px;border-radius:var(--radius);text-decoration:none;
+  background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:15px}
+#google-links a small{color:var(--muted);font-weight:600;white-space:nowrap}
+
+/* Markers */
+.stop-marker{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);
+  background:var(--brand);color:#fff;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35);
+  display:grid;place-items:center;font-weight:700;font-size:14px}
+.stop-marker span{transform:rotate(45deg)}
+.stop-marker.done{background:var(--green)}
+.my-dot{width:22px;height:22px;border-radius:50%;background:var(--blue);
+  border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);position:relative}
+.my-dot .cone{position:absolute;left:50%;top:-14px;width:0;height:0;transform:translateX(-50%);
+  border-left:7px solid transparent;border-right:7px solid transparent;
+  border-bottom:14px solid rgba(26,115,232,.55)}
+
+/* Navigation bar */
+#nav-bar{position:fixed;z-index:1200;top:calc(74px + env(safe-area-inset-top));inset-inline:12px;
+  max-width:520px;margin-inline:auto;background:#fff;border:1px solid var(--line);
+  border-radius:16px;box-shadow:var(--shadow);padding:14px 16px}
+@media(min-width:820px){#nav-bar{inset-inline-start:412px;inset-inline-end:16px;margin:0}}
+#nav-next{font-size:19px;font-weight:800;margin:0}
+#nav-remaining{color:var(--muted);font-size:14px;margin:2px 0 12px}
+.nav-actions{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.nav-actions button{min-height:48px;border-radius:var(--radius);font-size:15px;font-weight:700}
+#nav-delivered{border:0;background:var(--green);color:#fff}
+#nav-stop{border:1px solid var(--line);background:#fff;color:var(--ink)}
+#nav-bearing{border:1px solid var(--line);background:#fff;color:var(--ink)}
+#nav-bearing[aria-pressed="true"]{background:#fff4e6;border-color:var(--orange);color:#d9480f}
+
+/* Leaflet */
+.leaflet-control-layers,.leaflet-bar{border:1px solid var(--line)!important;border-radius:10px!important;
+  box-shadow:var(--shadow)!important}
+.leaflet-control-attribution{background:rgba(255,255,255,.85)!important;font-size:10px!important}
+
+/* Mobile bottom sheet: peek / half / full, map stays visible */
+:root{--sheet-h:22dvh}
+#calc-peek{display:none}
+@media(max-width:819px){
+  #searchbar{top:calc(8px + env(safe-area-inset-top));inset-inline:10px;min-height:46px;padding:0 14px}
+  #locate{bottom:calc(var(--sheet-h) + 12px);transition:bottom .35s cubic-bezier(.32,.72,.24,1)}
+  #panel{height:var(--sheet-h);max-height:none;overflow:hidden;display:flex;flex-direction:column;
+    padding-top:6px;transition:height .35s cubic-bezier(.32,.72,.24,1);touch-action:pan-y}
+  #panel.dragging{transition:none}
+  .panel-grab{flex:0 0 auto;width:44px;height:5px;margin:4px auto 8px;cursor:grab;touch-action:none}
+  #panel header{flex:0 0 auto;touch-action:none;cursor:grab}
+  .sheet-scroll{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  #panel[data-sheet="peek"] .sheet-scroll{overflow:hidden}
+  #calc-peek{display:block;width:100%;min-height:46px;margin-top:10px;border:0;border-radius:var(--radius);
+    background:var(--brand);color:#fff;font-size:15px;font-weight:800}
+  #calc-peek:disabled{opacity:.45}
+  #panel:not([data-sheet="peek"]) #calc-peek{display:none}
+  .leaflet-top.leaflet-left{top:62px}
 }
-#google-links a small { color: #5f6368; font-weight: 600; white-space: nowrap; }
-
+@media(prefers-reduced-motion:reduce){
+  #panel,#locate{transition:none}
+}
 </style>
 </head>
 <body>
+
 <div id="map" aria-label="خريطة إسكندرية"></div>
 
 <div id="searchbar" role="search">
@@ -138,21 +160,35 @@ footer { margin-top: 14px; font-size: 12px; line-height: 1.6; color: var(--muted
 </div>
 <button type="button" id="locate" aria-label="موقعي الحالي" title="موقعي الحالي">◎</button>
 
-<section id="panel" aria-label="لوحة حساب المسار">
-  <header>
-    <h1>AlexRoute <span>مسارات إسكندرية</span></h1>
-    <p id="status">جاري تحميل شبكة الطرق…</p>
-  </header>
+<div id="nav-bar" hidden>
+  <p id="nav-next"></p>
+  <p id="nav-remaining"></p>
+  <div class="nav-actions">
+    <button type="button" id="nav-delivered">تم التسليم</button>
+    <button type="button" id="nav-bearing" aria-pressed="true">اتجاه الحركة</button>
+    <button type="button" id="nav-stop">إيقاف</button>
+  </div>
+</div>
 
-  <p class="hint">دوس على الخريطة عشان تضيف محطة. عايز ترجع لنقطة البداية؟ ضيف مكان الرجوع كآخر محطة.</p>
+<section id="panel" data-sheet="peek" aria-label="لوحة حساب المسار">
+  <div class="panel-grab" aria-hidden="true"></div>
+  <header>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">⚡</span>
+      <h1>انجزني</h1>
+    </div>
+    <p id="status">جاري تحميل شبكة الطرق…</p>
+    <button type="button" id="calc-peek" disabled>احسب المسار</button>
+  </header>
+  <div class="sheet-scroll">
 
   <ol id="stops" aria-label="المحطات"></ol>
-  <p id="empty">لسه مفيش محطات. ضيف محطتين على الأقل.</p>
+  <p id="empty">دوس على الخريطة لإضافة محطة.</p>
 
   <div class="controls">
     <label class="check">
       <input type="checkbox" id="reorder">
-      رتّب المحطات الوسطى بأفضل ترتيب (الأولى والأخيرة ثابتين)
+      أفضل ترتيب للمحطات
     </label>
     <div class="actions">
       <button type="button" id="calc" class="primary" disabled>احسب المسار</button>
@@ -167,22 +203,20 @@ footer { margin-top: 14px; font-size: 12px; line-height: 1.6; color: var(--muted
     <p id="streets"></p>
     <h3>ترتيب الزيارة</h3>
     <ol id="visit-order"></ol>
+    <button type="button" id="start-nav">ابدأ التوصيل</button>
     <div class="result-actions">
-      <button type="button" id="report-btn">طباعة تقرير التوصيل</button>
-      <button type="button" id="google-btn" class="primary">روابط Google Maps تحت ↓</button>
+      <button type="button" id="report-btn">التقرير</button>
+      <button type="button" id="google-btn" class="primary">روابط Google</button>
     </div>
     <p id="google-note" class="note" hidden></p>
     <h3 id="google-links-title" hidden>روابط Google Maps بالترتيب</h3>
     <ol id="google-links"></ol>
   </div>
-
-  <footer>
-    الحساب على شبكة طرق إسكندرية الخاصة بالمشروع (اتجاهات الشوارع والسرعات منها)،
-    والخريطة الأساسية للعرض فقط.
-  </footer>
+  </div>
 </section>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate.js"></script>
 <script src="graph-1.js"></script>
 <script src="graph-2.js"></script>
 <script src="graph-3.js"></script>
@@ -658,7 +692,7 @@ footer { margin-top: 14px; font-size: 12px; line-height: 1.6; color: var(--muted
 
 </script>
 <script>
-/* AlexRoute prototype UI. Routing runs entirely in the browser on Ammar's
+/* Engezny (انجزني) UI. Routing runs entirely in the browser on Ammar's
    road network (graph.bin.gz); the basemap is display-only. */
 'use strict';
 
@@ -668,7 +702,26 @@ const emptyEl = document.getElementById('empty');
 const calcBtn = document.getElementById('calc');
 const resultEl = document.getElementById('result');
 
-const map = L.map('map').setView([31.215, 29.93], 12);
+// Free, smooth zoom like Google Maps: no integer-level snapping, gentle
+// wheel/pinch steps, animated tiles and markers, inertial panning.
+const map = L.map('map', {
+  zoomSnap: 0,
+  zoomDelta: 0.5,
+  wheelPxPerZoomLevel: 140,
+  zoomAnimation: true,
+  fadeAnimation: true,
+  markerZoomAnimation: true,
+  inertia: true,
+  inertiaDeceleration: 2600,
+  easeLinearity: 0.22,
+  // leaflet-rotate (heading-up navigation); harmless if the plugin fails
+  // to load — navigation then stays north-up.
+  rotate: true,
+  bearing: 0,
+  rotateControl: false,
+  touchRotate: false,
+  shiftKeyRotate: false
+}).setView([31.215, 29.93], 12);
 
 // Basemap is display-only (routing runs on Ammar's network). Several
 // providers because OSM tiles sometimes hang; Esri Street is the default,
@@ -676,22 +729,22 @@ const map = L.map('map').setView([31.215, 29.93], 12);
 const basemaps = {
   'شوارع Esri': L.tileLayer(
     'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-    { maxZoom: 19, attribution: 'Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors' }),
+    { maxZoom: 19, keepBuffer: 4, updateWhenZooming: false, attribution: 'Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors' }),
   'صور جوية Esri': L.tileLayer(
     'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    { maxZoom: 19, attribution: 'Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics' }),
+    { maxZoom: 19, keepBuffer: 4, updateWhenZooming: false, attribution: 'Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics' }),
   'فاتحة Esri': L.tileLayer(
     'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-    { maxZoom: 19, attribution: 'Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors' }),
+    { maxZoom: 19, keepBuffer: 4, updateWhenZooming: false, attribution: 'Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors' }),
   'OpenTopoMap': L.tileLayer(
     'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
-    { maxZoom: 17, subdomains: 'abc',
+    { maxZoom: 17, keepBuffer: 4, updateWhenZooming: false, subdomains: 'abc',
       attribution: 'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' }),
   'طبوغرافية Esri': L.tileLayer(
     'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-    { maxZoom: 19, attribution: 'Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors' }),
+    { maxZoom: 19, keepBuffer: 4, updateWhenZooming: false, attribution: 'Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors' }),
   'OpenStreetMap': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
+    maxZoom: 19, keepBuffer: 4, updateWhenZooming: false,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   })
 };
@@ -736,7 +789,7 @@ async function loadGraph() {
   }
   graph = AlexRoute.decodeGraph(buffer);
   statusEl.textContent =
-    `الشبكة جاهزة: ${graph.edgeCount.toLocaleString('ar-EG')} قطعة طريق. دوس على الخريطة لإضافة محطة.`;
+    'دوس على الخريطة لإضافة محطة.';
   updateCalc();
 }
 
@@ -762,7 +815,7 @@ function renderStops() {
   stops.forEach((stop, i) => {
     stop.marker.setIcon(L.divIcon({
       className: '', html: `<div class="stop-marker"><span>${visitRank ? visitRank[i] : i + 1}</span></div>`,
-      iconSize: [30, 30], iconAnchor: [15, 15]
+      iconSize: [32, 32], iconAnchor: [16, 16]
     }));
     const li = document.createElement('li');
     const badge = document.createElement('span');
@@ -802,6 +855,7 @@ function renderStops() {
 }
 
 function invalidateResult() {
+  if (typeof nav !== 'undefined' && nav.active) stopNav();
   visitRank = null; lastResult = null; resultEl.hidden = true;
   if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
   const gl = document.getElementById('google-links');
@@ -813,6 +867,8 @@ function invalidateResult() {
 }
 function updateCalc() {
   calcBtn.disabled = !graph || stops.length < 2;
+  const peekBtn = document.getElementById('calc-peek');
+  if (peekBtn) peekBtn.disabled = calcBtn.disabled;
 }
 
 map.on('click', (e) => {
@@ -826,6 +882,7 @@ map.on('click', (e) => {
   stops.push({ lon: e.latlng.lng, lat: e.latlng.lat, snap, marker });
   invalidateResult();
   renderStops();
+  if (stops.length === 1) setSheet('half');
 });
 
 
@@ -851,7 +908,7 @@ calcBtn.addEventListener('click', () => {
   const latlngs = result.geometry.map(([lon, lat]) => [lat, lon]);
   routeLine = L.layerGroup([
     L.polyline(latlngs, { color: '#ffffff', weight: 10, opacity: 0.9 }),
-    L.polyline(latlngs, { color: '#1a73e8', weight: 6, opacity: 0.95 })
+    L.polyline(latlngs, { color: '#f76707', weight: 6, opacity: 0.98 })
   ]).addTo(map);
   map.fitBounds(L.latLngBounds(latlngs), { padding: [30, 30] });
 
@@ -888,7 +945,8 @@ calcBtn.addEventListener('click', () => {
   });
   renderGoogleLinks();
   resultEl.hidden = false;
-  statusEl.textContent = `اتحسب المسار في ${Math.round(ms)} مللي ثانية على شبكتك، والأرقام على الخريطة بقت بترتيب الزيارة.`;
+  statusEl.textContent = 'الأرقام بترتيب الزيارة. اسحب اللوحة لفوق للتفاصيل.';
+  setSheet('peek');
 });
 
 
@@ -913,18 +971,20 @@ document.getElementById('report-btn').addEventListener('click', () => {
   const w = window.open('', '_blank');
   if (!w) { statusEl.textContent = 'المتصفح منع نافذة التقرير، اسمح بالنوافذ المنبثقة وجرّب تاني.'; return; }
   w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<title>تقرير التوصيل — AlexRoute</title>
-<style>body{font-family:system-ui,Tahoma,sans-serif;margin:32px;color:#202124}
-h1{color:#1a73e8}table{width:100%;border-collapse:collapse;margin:16px 0}
-th,td{border:1px solid #dadce0;padding:10px;text-align:right}
-th{background:#e8f0fe}.total{font-size:18px;font-weight:700}</style></head><body>
-<h1>تقرير التوصيل — مسارات إسكندرية</h1>
+<title>تقرير التوصيل — انجزني ⚡</title>
+<style>
+body{font-family:Tahoma,system-ui,sans-serif;margin:32px;color:#1c1e21}
+h1{color:#e8590c;font-size:24px}table{width:100%;border-collapse:collapse;margin:16px 0}
+th,td{border:1px solid #dee2e6;padding:10px;text-align:right}th{background:#fff4e6}
+.total{font-size:17px;font-weight:700}
+</style></head><body>
+<h1>⚡ تقرير التوصيل — انجزني</h1>
 <p>التاريخ: ${new Date().toLocaleString('ar-EG')}</p>
 <p class="total">الإجمالي: ${fmtDistance(lastResult.totalDistanceM)} · ${fmtTime(lastResult.totalTimeMin)}</p>
 <table><thead><tr><th>الترتيب</th><th>المكان / الشارع</th><th>المسافة والوقت من المحطة اللي قبلها</th></tr></thead>
 <tbody>${rows}</tbody></table>
 <h2>الشوارع الرئيسية</h2><p>${escapeHtml(streets)}</p>
-<p>اتحسب على شبكة طرق إسكندرية الخاصة بـ AlexRoute، والوقت تقديري حسب سرعات الشبكة مش حركة مرور لحظية.</p>
+<p>اتحسب على شبكة طرق إسكندرية الخاصة بـ انجزني، والوقت تقديري حسب سرعات الشبكة مش حركة مرور لحظية.</p>
 <script>window.onload=()=>window.print()<\/script></body></html>`);
   w.document.close();
 });
@@ -1032,16 +1092,334 @@ document.addEventListener('click', (ev) => {
   }
 });
 
-// --- My location (Google-Maps-familiar) ---
-document.getElementById('locate').addEventListener('click', () => {
-  if (!navigator.geolocation) {
-    statusEl.textContent = 'المتصفح لا يدعم تحديد الموقع.';
-    return;
+
+// --- Live GPS tracking + navigation on Ammar's own network ---
+const EARTH_R = 6371000;
+function haversineM(aLat, aLon, bLat, bLon) {
+  const dLat = (bLat - aLat) * Math.PI / 180, dLon = (bLon - aLon) * Math.PI / 180;
+  const h = Math.sin(dLat / 2) ** 2 +
+    Math.cos(aLat * Math.PI / 180) * Math.cos(bLat * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+  return 2 * EARTH_R * Math.asin(Math.sqrt(h));
+}
+function routeCumulative(geom) { // geom: [[lon,lat],...]
+  const cum = [0];
+  for (let i = 1; i < geom.length; i++) {
+    cum.push(cum[i - 1] + haversineM(geom[i - 1][1], geom[i - 1][0], geom[i][1], geom[i][0]));
   }
-  navigator.geolocation.getCurrentPosition(
-    (pos) => map.setView([pos.coords.latitude, pos.coords.longitude], 16),
-    () => { statusEl.textContent = 'تعذر تحديد موقعك، اتأكد من إذن الموقع.'; },
-    { enableHighAccuracy: true, timeout: 10000 });
+  return cum;
+}
+function projectOnRoute(geom, cum, lat, lon) {
+  let best = { distFrom: Infinity, distAlong: 0, seg: 0, t: 0 };
+  for (let i = 1; i < geom.length; i++) {
+    const [ax, ay] = geom[i - 1], [bx, by] = geom[i];
+    const dx = bx - ax, dy = by - ay;
+    const len2 = dx * dx + dy * dy;
+    let t = len2 ? ((lon - ax) * dx + (lat - ay) * dy) / len2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    const px = ax + t * dx, py = ay + t * dy;
+    const d = haversineM(lat, lon, py, px);
+    if (d < best.distFrom) {
+      best = { distFrom: d, distAlong: cum[i - 1] + t * (cum[i] - cum[i - 1]), seg: i - 1, t };
+    }
+  }
+  return best;
+}
+window.__engeznyNavHelpers = { haversineM, routeCumulative, projectOnRoute };
+
+let watchId = null, followMe = false, lastFix = null;
+let myMarker = null, accCircle = null, animFrame = null;
+let wakeLock = null;
+const nav = { active: false, targets: [], next: 0, geom: null, cum: null,
+              offCount: 0, lastReroute: 0, travelled: null, remaining: null };
+
+// --- Heading-up navigation (Google-Maps style) ---
+// Map rotates so travel direction points up-screen; the arrow stays up.
+// Bearing source: GPS course while moving, else direction between fixes,
+// else the route segment ahead. At standstill the last direction holds.
+let headingUp = true;          // default on Start
+let lastHeading = null;        // degrees, 0 = north, clockwise
+let headingAnchor = null;      // last fix used for movement bearing
+let bearingAnim = null;
+const canRotate = () => typeof map.setBearing === 'function';
+function bearingBetween(aLat, aLon, bLat, bLon) {
+  const dLon = (bLon - aLon) * Math.PI / 180;
+  const y = Math.sin(dLon) * Math.cos(bLat * Math.PI / 180);
+  const x = Math.cos(aLat * Math.PI / 180) * Math.sin(bLat * Math.PI / 180) -
+    Math.sin(aLat * Math.PI / 180) * Math.cos(bLat * Math.PI / 180) * Math.cos(dLon);
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+function animateBearingTo(targetDeg) {
+  if (!canRotate()) return;
+  const from = map.getBearing();
+  let delta = ((targetDeg - from + 540) % 360) - 180; // shortest arc
+  if (Math.abs(delta) < 2) return;                      // deadband vs jitter
+  cancelAnimationFrame(bearingAnim);
+  const t0 = performance.now(), dur = 600;
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / dur);
+    const ease = 1 - Math.pow(1 - k, 3);
+    map.setBearing(from + delta * ease);
+    if (k < 1) bearingAnim = requestAnimationFrame(step);
+  };
+  bearingAnim = requestAnimationFrame(step);
+}
+function applyHeading() {
+  if (!nav.active || !canRotate()) return;
+  animateBearingTo(headingUp && lastHeading != null ? -lastHeading : 0);
+}
+function updateHeading(lat, lon, heading, speed) {
+  if (heading != null && !isNaN(heading) && (speed == null || speed > 1.5)) {
+    lastHeading = heading;
+    headingAnchor = { lat, lon };
+  } else if (headingAnchor) {
+    if (haversineM(headingAnchor.lat, headingAnchor.lon, lat, lon) >= 8) {
+      lastHeading = bearingBetween(headingAnchor.lat, headingAnchor.lon, lat, lon);
+      headingAnchor = { lat, lon };
+    }
+  } else headingAnchor = { lat, lon };
+  applyHeading();
+}
+function routeAheadHeading() {
+  if (!nav.geom || nav.geom.length < 2) return;
+  const a = nav.geom[0], b = nav.geom[Math.min(5, nav.geom.length - 1)];
+  lastHeading = bearingBetween(a[1], a[0], b[1], b[0]);
+}
+function refreshBearingBtn() {
+  const b = document.getElementById('nav-bearing');
+  b.setAttribute('aria-pressed', String(headingUp));
+  b.textContent = headingUp ? 'اتجاه الحركة' : 'الشمال لفوق';
+  if (!canRotate()) b.hidden = true;
+}
+
+function setMyMarker(lat, lon, heading) {
+  const icon = L.divIcon({ className: '',
+    html: `<div class="my-dot">${heading != null && !isNaN(heading) ? '<div class="cone"></div>' : ''}</div>`,
+    iconSize: [22, 22], iconAnchor: [11, 11] });
+  if (!myMarker) myMarker = L.marker([lat, lon], { icon, zIndexOffset: 1000 }).addTo(map);
+  else {
+    myMarker.setIcon(icon);
+    const from = myMarker.getLatLng(), t0 = performance.now();
+    cancelAnimationFrame(animFrame);
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / 800);
+      myMarker.setLatLng([from.lat + (lat - from.lat) * k, from.lng + (lon - from.lng) * k]);
+      if (k < 1) animFrame = requestAnimationFrame(step);
+    };
+    animFrame = requestAnimationFrame(step);
+  }
+  if (heading != null && !isNaN(heading) && myMarker.getElement()) {
+    const cone = myMarker.getElement().querySelector('.cone');
+    const coneDeg = (nav.active && headingUp && canRotate()) ? 0 : heading;
+    if (cone) cone.style.transform = `translateX(-50%) rotate(${coneDeg}deg)`;
+    cone && (cone.style.transformOrigin = '50% 25px');
+  }
+}
+
+function onFix(pos) {
+  const { latitude: lat, longitude: lon, accuracy, heading, speed } = pos.coords;
+  lastFix = { lat, lon, accuracy, heading, speed, at: Date.now() };
+  if (nav.active) updateHeading(lat, lon, heading, speed);
+  setMyMarker(lat, lon, heading != null && !isNaN(heading) ? heading : lastHeading);
+  if (!accCircle) accCircle = L.circle([lat, lon], { radius: accuracy || 0,
+    color: '#1a73e8', weight: 1, fillColor: '#1a73e8', fillOpacity: 0.12 }).addTo(map);
+  else { accCircle.setLatLng([lat, lon]); accCircle.setRadius(accuracy || 0); }
+  if (followMe) map.panTo([lat, lon], { animate: true, duration: 0.8 });
+  if (nav.active) navProgress(lat, lon);
+}
+function onFixError(err) {
+  statusEl.textContent = err.code === 1
+    ? 'إذن الموقع مرفوض. فعّله من إعدادات المتصفح.'
+    : 'تعذر تحديد موقعك.';
+  if (nav.active) document.getElementById('nav-remaining').textContent = statusEl.textContent;
+}
+function startWatch() {
+  if (!navigator.geolocation) { statusEl.textContent = 'المتصفح لا يدعم تحديد الموقع.'; return false; }
+  if (watchId == null) {
+    watchId = navigator.geolocation.watchPosition(onFix, onFixError,
+      { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
+  }
+  return true;
+}
+map.on('dragstart', () => {
+  followMe = false;
+  document.getElementById('locate').classList.remove('following');
+});
+document.getElementById('locate').addEventListener('click', () => {
+  if (!startWatch()) return;
+  followMe = true;
+  document.getElementById('locate').classList.add('following');
+  if (lastFix) map.setView([lastFix.lat, lastFix.lon], Math.max(map.getZoom(), 16));
+  else statusEl.textContent = 'جاري تحديد موقعك…';
+});
+
+function navTargetsLeft() { return nav.targets.slice(nav.next); }
+function drawNavRoute(proj) {
+  if (!nav.geom) return;
+  const latlngs = nav.geom.map(([lon, lat]) => [lat, lon]);
+  let splitAt = 0;
+  if (proj) splitAt = proj.seg;
+  const done = latlngs.slice(0, splitAt + 1);
+  const left = latlngs.slice(splitAt);
+  if (nav.travelled) map.removeLayer(nav.travelled);
+  if (nav.remaining) map.removeLayer(nav.remaining);
+  nav.travelled = L.polyline(done, { color: '#adb5bd', weight: 6, opacity: 0.9 }).addTo(map);
+  nav.remaining = L.layerGroup([
+    L.polyline(left, { color: '#ffffff', weight: 10, opacity: 0.9 }),
+    L.polyline(left, { color: '#f76707', weight: 6, opacity: 0.98 })
+  ]).addTo(map);
+}
+function updateNavBar(distToNext, distLeft) {
+  const stopIdx = nav.targets[nav.next];
+  const name = stopIdx != null
+    ? (AlexRoute.edgeName(graph, stops[stopIdx].snap.edge) || 'نقطة على الخريطة') : '';
+  document.getElementById('nav-next').textContent =
+    stopIdx != null ? `الزيارة ${visitRank[stopIdx]} — ${name}` : 'تم التوصيل ✓';
+  document.getElementById('nav-remaining').textContent = stopIdx != null
+    ? `باقي ${fmtDistance(distToNext)} للمحطة · ${fmtDistance(distLeft)} للإجمالي`
+    : 'كل المحطات اتسلمت.';
+}
+function markDelivered(stopIdx) {
+  const stop = stops[stopIdx];
+  stop.marker.setIcon(L.divIcon({ className: '',
+    html: '<div class="stop-marker done"><span>✓</span></div>',
+    iconSize: [30, 30], iconAnchor: [15, 15] }));
+}
+function advanceNav() {
+  if (nav.next < nav.targets.length) markDelivered(nav.targets[nav.next]);
+  nav.next += 1;
+  nav.offCount = 0;
+  if (nav.next >= nav.targets.length) {
+    updateNavBar(0, 0);
+    statusEl.textContent = 'تم التوصيل ✓';
+    setTimeout(stopNav, 4000);
+  } else if (lastFix) navProgress(lastFix.lat, lastFix.lon, true);
+}
+function reroute(lat, lon) {
+  const left = navTargetsLeft();
+  if (!left.length) return;
+  const pts = [{ lon, lat }, ...left.map((i) => ({ lon: stops[i].lon, lat: stops[i].lat }))];
+  const result = AlexRoute.routeStops(graph, pts, { cost: 'distance', reorder: false });
+  if (!result) return;
+  nav.geom = result.geometry;
+  nav.cum = routeCumulative(nav.geom);
+  nav.lastReroute = Date.now();
+  nav.offCount = 0;
+  if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+  drawNavRoute(null);
+  statusEl.textContent = 'اتعدل المسار من موقعك الحالي.';
+}
+function navProgress(lat, lon, force) {
+  if (!nav.active || nav.next >= nav.targets.length) return;
+  const target = stops[nav.targets[nav.next]];
+  const distToTarget = haversineM(lat, lon, target.snap.lat, target.snap.lon);
+  if (distToTarget <= 40) { advanceNav(); return; }
+  const proj = projectOnRoute(nav.geom, nav.cum, lat, lon);
+  drawNavRoute(proj);
+  const totalLeft = Math.max(0, nav.cum[nav.cum.length - 1] - proj.distAlong);
+  updateNavBar(distToTarget, totalLeft);
+  if (proj.distFrom > 80) {
+    nav.offCount += 1;
+    if ((nav.offCount >= 3 || force) && Date.now() - nav.lastReroute > 15000) reroute(lat, lon);
+  } else nav.offCount = 0;
+}
+async function startNav() {
+  if (!lastResult) return;
+  if (!startWatch()) return;
+  nav.active = true;
+  nav.targets = [...lastResult.order];
+  nav.next = 0;
+  nav.geom = lastResult.geometry;
+  nav.cum = routeCumulative(nav.geom);
+  nav.offCount = 0; nav.lastReroute = 0;
+  headingUp = true;
+  refreshBearingBtn();
+  if (lastHeading == null) routeAheadHeading();
+  applyHeading();
+  followMe = true;
+  document.getElementById('locate').classList.add('following');
+  document.getElementById('nav-bar').hidden = false;
+  document.getElementById('panel').style.display = 'none';
+  if (lastFix) map.setView([lastFix.lat, lastFix.lon], 17);
+  else statusEl.textContent = 'جاري تحديد موقعك…';
+  drawNavRoute(null);
+  updateNavBar(nav.cum[nav.cum.length - 1], nav.cum[nav.cum.length - 1]);
+  try { wakeLock = await navigator.wakeLock?.request('screen'); } catch (e) { /* optional */ }
+  if (lastFix) navProgress(lastFix.lat, lastFix.lon, true);
+}
+function stopNav() {
+  nav.active = false;
+  animateBearingTo(0);
+  document.getElementById('nav-bar').hidden = true;
+  document.getElementById('panel').style.display = '';
+  if (nav.travelled) { map.removeLayer(nav.travelled); nav.travelled = null; }
+  if (nav.remaining) { map.removeLayer(nav.remaining); nav.remaining = null; }
+  if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  renderStops();
+}
+document.getElementById('start-nav').addEventListener('click', startNav);
+document.getElementById('nav-delivered').addEventListener('click', advanceNav);
+document.getElementById('nav-stop').addEventListener('click', stopNav);
+document.getElementById('nav-bearing').addEventListener('click', () => {
+  headingUp = !headingUp;
+  refreshBearingBtn();
+  applyHeading();
+  if (lastFix) setMyMarker(lastFix.lat, lastFix.lon,
+    lastHeading != null ? lastHeading : lastFix.heading);
+});
+
+
+// --- Mobile bottom sheet (peek / half / full) ---
+const panelEl = document.getElementById('panel');
+const SHEET_STATES = { peek: 22, half: 45, full: 85 }; // dvh
+function setSheet(state) {
+  if (!SHEET_STATES[state]) return;
+  panelEl.dataset.sheet = state;
+  document.documentElement.style.setProperty('--sheet-h', SHEET_STATES[state] + 'dvh');
+}
+document.getElementById('calc-peek').addEventListener('click', () => calcBtn.click());
+(function initSheetDrag() {
+  const grab = panelEl.querySelector('.panel-grab');
+  const header = panelEl.querySelector('header');
+  let startY = null, startH = 0, moved = false;
+  const vh = () => window.innerHeight / 100;
+  function onDown(ev) {
+    if (window.innerWidth >= 820) return;
+    if (ev.target.closest('button')) return;
+    startY = ev.clientY; moved = false;
+    startH = panelEl.getBoundingClientRect().height;
+    panelEl.classList.add('dragging');
+    ev.currentTarget.setPointerCapture && ev.pointerId !== undefined &&
+      ev.currentTarget.setPointerCapture(ev.pointerId);
+  }
+  function onMove(ev) {
+    if (startY === null) return;
+    const dy = startY - ev.clientY;
+    if (Math.abs(dy) > 6) moved = true;
+    const h = Math.min(88 * vh(), Math.max(14 * vh(), startH + dy));
+    document.documentElement.style.setProperty('--sheet-h', (h / vh()) + 'dvh');
+  }
+  function onUp(ev) {
+    if (startY === null) return;
+    panelEl.classList.remove('dragging');
+    const hDvh = panelEl.getBoundingClientRect().height / vh();
+    if (!moved) {
+      setSheet(panelEl.dataset.sheet === 'peek' ? 'half' : 'peek');
+    } else {
+      const nearest = Object.entries(SHEET_STATES)
+        .sort((a, b) => Math.abs(a[1] - hDvh) - Math.abs(b[1] - hDvh))[0][0];
+      setSheet(nearest);
+    }
+    startY = null;
+  }
+  [grab, header].forEach((el) => {
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onUp);
+  });
+})();
+searchEl.addEventListener('focus', () => {
+  if (window.innerWidth < 820) setSheet('half');
 });
 
 loadGraph().catch(err => {
