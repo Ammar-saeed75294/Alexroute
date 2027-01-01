@@ -300,13 +300,13 @@ body.nav-on #topbar,body.nav-on #panel,body.nav-on #status,body.nav-on .fab-stac
 .nav3d-visit.next{width:44px;height:44px;font-size:19px;background:#26292e}
 .nav3d-visit.done{background:#1f9d4d;color:#fff;font-size:20px;box-shadow:0 2px 8px rgba(31,157,77,.55)}
 #nav3d-street{position:absolute;z-index:5;left:50%;transform:translateX(-50%);
-  bottom:calc(142px + env(safe-area-inset-bottom));background:var(--card);color:var(--ink);
+  bottom:calc(150px + env(safe-area-inset-bottom));background:var(--card);color:var(--ink);
   font-weight:800;font-size:16px;padding:7px 18px;border-radius:999px;
-  box-shadow:0 1px 6px rgba(0,0,0,.28);max-width:min(72vw,420px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  box-shadow:0 1px 6px rgba(0,0,0,.28);max-width:min(60vw,420px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #nav3d-top{position:absolute;z-index:5;top:calc(12px + env(safe-area-inset-top));inset-inline:12px;
   display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .nav3d-row{display:flex;gap:8px;align-items:stretch}
-.nav3d-controls{display:grid;grid-template-columns:1.35fr .6fr .6fr 1.35fr;gap:8px}
+.nav3d-controls{display:grid;grid-template-columns:minmax(0,1fr) 52px 52px 96px;gap:8px}
 #nav3d-next{flex:1;min-width:0;background:var(--card);border-radius:18px;
   box-shadow:0 1px 6px rgba(0,0,0,.28);padding:10px 14px;font-weight:800;font-size:16px}
 #nav3d-next small{display:block;color:var(--muted);font-weight:700;font-size:13px}
@@ -319,7 +319,7 @@ body.nav-on #topbar,body.nav-on #panel,body.nav-on #status,body.nav-on .fab-stac
 #nav3d-voice{font-size:18px}
 #nav3d-voice[aria-pressed="true"]{background:var(--brand)}
 #nav3d-recenter{position:absolute;z-index:6;inset-inline-end:14px;
-  bottom:calc(196px + env(safe-area-inset-bottom));min-width:52px;height:52px;border-radius:999px;
+  bottom:calc(252px + env(safe-area-inset-bottom));min-width:52px;height:52px;border-radius:999px;
   border:0;background:var(--card);box-shadow:0 1px 6px rgba(0,0,0,.28);font-size:16px;font-weight:800;
   color:var(--ink);padding:0 16px;font-family:inherit}
 #nav3d-recenter.needs-recenter{background:var(--brand);color:#fff}
@@ -2546,7 +2546,7 @@ document.getElementById('nav3d-pitch').addEventListener('click', () => {
   const sel = document.getElementById('nav3d-basemap');
   Object.keys(BASEMAP_DEFS).forEach((name) => {
     const opt = document.createElement('option');
-    opt.value = name; opt.textContent = name;
+    opt.value = name; opt.textContent = name === 'OpenStreetMap' ? 'OSM' : name;
     sel.appendChild(opt);
   });
   sel.value = currentBasemapName;
